@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Crevia</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
   --bg: #edf7f2;
@@ -28,14 +29,14 @@ body {
   font-family: Arial, sans-serif;
 }
 header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   background: var(--card);
   padding: 16px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  position: sticky;
-  top: 0;
-  z-index: 10;
   border-bottom: 1px solid var(--line);
 }
 .logo {
@@ -54,6 +55,10 @@ button {
   background: var(--accent);
   color: white;
 }
+button:disabled {
+  opacity: .5;
+  cursor: default;
+}
 .hero {
   text-align: center;
   padding: 40px 20px;
@@ -68,13 +73,18 @@ button {
   margin: auto;
   padding: 16px 16px 100px;
 }
-.search {
+input, textarea, select {
   width: 100%;
-  padding: 14px;
+  padding: 12px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 10px;
   background: var(--card);
   color: var(--text);
+  margin-bottom: 12px;
+}
+textarea {
+  min-height: 100px;
+  resize: vertical;
 }
 .categories {
   display: flex;
@@ -114,15 +124,6 @@ button {
   font-weight: bold;
 }
 small { color: var(--muted); }
-.cover {
-  background: #dcefe6;
-  color: #267c64;
-  border-radius: 14px;
-  padding: 35px 15px;
-  text-align: center;
-  font-size: 25px;
-  margin-top: 18px;
-}
 .content {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -130,6 +131,7 @@ small { color: var(--muted); }
 }
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   border-top: 1px solid var(--line);
   padding-top: 14px;
@@ -138,6 +140,14 @@ small { color: var(--muted); }
   background: transparent;
   color: var(--accent);
   padding: 8px;
+}
+.comment {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+}
+.comment p {
+  white-space: pre-wrap;
 }
 nav {
   position: fixed;
@@ -161,20 +171,7 @@ nav span {
   font-size: 22px;
   margin-bottom: 5px;
 }
-input, textarea, select {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--card);
-  color: var(--text);
-  margin-bottom: 12px;
-}
-textarea {
-  min-height: 180px;
-  resize: vertical;
-}
-.hidden { display: none; }
+.hidden { display: none !important; }
 footer {
   text-align: center;
   color: var(--muted);
@@ -193,29 +190,22 @@ footer {
 <section class="hero" id="hero">
   <h1>Your own little world.</h1>
   <p>Create. Write. Share your story.</p>
-  <button onclick="showPage('write')">
-    Start writing
-  </button>
 </section>
 
 <main class="container">
 
 <section id="home">
-  <input class="search" id="search"
-    placeholder="Search posts..."
+  <input id="search" placeholder="Search posts..."
     oninput="renderPosts()">
-
   <div class="categories" id="categories"></div>
+  <div id="status" role="status"></div>
   <div id="posts"></div>
 </section>
 
 <section id="write" class="hidden">
   <div class="card">
     <h2>Write a new post</h2>
-    <input id="author" placeholder="Your nickname"
-      maxlength="40">
-    <input id="title" placeholder="Post title"
-      maxlength="120">
+    <input id="title" placeholder="Post title" maxlength="120">
     <select id="category">
       <option>Daily Life</option>
       <option>Development</option>
@@ -224,10 +214,9 @@ footer {
       <option>Game</option>
       <option>Free Talk</option>
     </select>
-    <textarea id="content"
-      placeholder="Write your story..."
+    <textarea id="content" placeholder="Write your story..."
       maxlength="20000"></textarea>
-    <button onclick="publishPost()">Publish</button>
+    <button onclick="publishPost(this)">Publish</button>
   </div>
 </section>
 
@@ -239,17 +228,29 @@ footer {
 <section id="profile" class="hidden">
   <div class="card">
     <div class="avatar">G</div>
-    <h2>My Blog</h2>
-    <p>Your personal writing space.</p>
-    <small>Local demo profile</small>
+    <h2>GAEJAK</h2>
+    <p>Founder of Crevia</p>
+    <small>Independent Developer & Web Novel Writer</small>
   </div>
-  <div id="myPosts"></div>
+
+  <div class="card" id="loginBox">
+    <h2>Admin Login</h2>
+    <input id="email" type="email" placeholder="Email"
+      autocomplete="username">
+    <input id="password" type="password" placeholder="Password"
+      autocomplete="current-password">
+    <button onclick="login(this)">Login</button>
+  </div>
+
+  <div class="card hidden" id="adminBox">
+    <h2>Administrator</h2>
+    <p>You are logged in.</p>
+    <button onclick="showPage('write')">New Post</button>
+    <button onclick="logout()">Logout</button>
+  </div>
 </section>
 
-<footer>
-  Crevia · Created by GAEJAK
-</footer>
-
+<footer>Crevia · Created by GAEJAK</footer>
 </main>
 
 <nav>
@@ -259,7 +260,7 @@ footer {
   <button onclick="showPage('home');document.getElementById('search').focus()">
     <span>⌕</span>Explore
   </button>
-  <button onclick="showPage('write')">
+  <button id="writeNav" class="hidden" onclick="showPage('write')">
     <span>✎</span>Write
   </button>
   <button onclick="showPage('saved')">
@@ -271,7 +272,25 @@ footer {
 </nav>
 
 <script>
-function load(key, fallback) {
+const db = window.supabase.createClient(
+  "https://dumddjhezpnkusrbvrzy.supabase.co",
+  "sb_publishable_leFQD35mefieNqJKilHkvg_xthzSLSW"
+);
+
+const ADMIN_ID = "3aa4a27b-25f7-4ae8-aea6-61126f9d6e37";
+
+let posts = [];
+let isAdmin = false;
+let currentCategory = "All";
+let currentPage = "home";
+let openComments = new Set();
+
+const categories = [
+  "All", "Daily Life", "Development",
+  "Novel", "Art", "Game", "Free Talk"
+];
+
+function loadLocal(key, fallback) {
   try {
     return JSON.parse(localStorage.getItem(key)) ?? fallback;
   } catch {
@@ -279,50 +298,64 @@ function load(key, fallback) {
   }
 }
 
-let posts = load("creviaPosts", [
-  {
-    id: "welcome",
-    author: "GAEJAK",
-    title: "The beginning of Crevia",
-    category: "Development",
-    content: "Welcome to Crevia!\n\nA new space for creativity, development, and everyday stories.",
-    liked: false,
-    saved: false,
-    own: false,
-    date: "Founder"
-  }
-]);
-
-let currentCategory = "All";
-const categories = [
-  "All", "Daily Life", "Development",
-  "Novel", "Art", "Game", "Free Talk"
-];
-
-function save() {
+function saveLocal(key, value) {
   try {
-    localStorage.setItem(
-      "creviaPosts", JSON.stringify(posts)
-    );
+    localStorage.setItem(key, JSON.stringify(value));
   } catch {
     alert("Unable to save on this browser.");
   }
 }
 
-function escapeHTML(value) {
-  const el = document.createElement("div");
-  el.textContent = String(value);
-  return el.innerHTML;
+let saved = loadLocal("creviaSaved", []);
+let liked = loadLocal("creviaLiked", []);
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[c]));
+}
+
+function validId(id) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+}
+
+function dateText(value) {
+  return new Date(value).toLocaleDateString();
+}
+
+async function fetchPosts() {
+  const status = document.getElementById("status");
+  status.textContent = "Loading posts...";
+
+  const { data, error } = await db
+    .from("posts")
+    .select("id,title,content,category,created_at")
+    .order("created_at", { ascending: false })
+    .limit(100);
+
+  if (error) {
+    status.textContent = "Unable to load posts: " + error.message;
+    return false;
+  }
+
+  posts = (data || []).filter(p => validId(p.id));
+  status.textContent = "";
+  renderPosts();
+  return true;
 }
 
 function renderCategories() {
   const area = document.getElementById("categories");
   area.innerHTML = "";
+
   categories.forEach(cat => {
     const btn = document.createElement("button");
     btn.textContent = cat;
-    btn.className =
-      cat === currentCategory ? "active" : "";
+    btn.className = cat === currentCategory ? "active" : "";
     btn.onclick = () => {
       currentCategory = cat;
       renderCategories();
@@ -333,32 +366,55 @@ function renderCategories() {
 }
 
 function postCard(p) {
-  const index = posts.indexOf(p);
+  const id = p.id;
+
   return `
   <article class="card">
     <div class="author">
-      <div class="avatar">
-        ${escapeHTML(p.author.charAt(0).toUpperCase())}
-      </div>
+      <div class="avatar">G</div>
       <div>
-        <strong>${escapeHTML(p.author)}</strong><br>
-        <small>${escapeHTML(p.date)}</small>
+        <strong>GAEJAK</strong><br>
+        <small>${esc(dateText(p.created_at))}</small>
       </div>
     </div>
-    ${p.id === "welcome"
-      ? '<div class="cover">🌱 Hello, Crevia!</div>'
-      : ''}
-    <h2>${escapeHTML(p.title)}</h2>
-    <small>#${escapeHTML(p.category)}</small>
-    <p class="content">${escapeHTML(p.content)}</p>
+
+    <h2>${esc(p.title)}</h2>
+    <small>#${esc(p.category)}</small>
+    <p class="content">${esc(p.content)}</p>
+
     <div class="actions">
-      <button onclick="likePost(${index})">
-        ${p.liked ? "♥ Liked" : "♡ Like"}
+      <button onclick="likePost('${id}')">
+        ${liked.includes(id) ? "♥ Liked" : "♡ Like"}
       </button>
-      <button onclick="bookmarkPost(${index})">
-        ${p.saved ? "★ Saved" : "☆ Save"}
+
+      <button onclick="bookmarkPost('${id}')">
+        ${saved.includes(id) ? "★ Saved" : "☆ Save"}
       </button>
-      ${p.own ? `<button onclick="deletePost(${index})">Delete</button>` : ""}
+
+      <button onclick="toggleComments('${id}')">
+        💬 Comments
+      </button>
+
+      ${isAdmin ? `
+        <button onclick="deletePost('${id}',this)">Delete</button>
+      ` : ""}
+    </div>
+
+    <div id="comments-${currentPage}-${id}"
+      class="${openComments.has(id) ? "" : "hidden"}">
+      <h3>Comments</h3>
+      <div class="commentList"></div>
+
+      <input class="nickname"
+        placeholder="Your nickname" maxlength="40">
+
+      <textarea class="commentContent"
+        placeholder="Write a comment..."
+        maxlength="1000"></textarea>
+
+      <button onclick="addComment('${id}',this)">
+        Send
+      </button>
     </div>
   </article>`;
 }
@@ -370,104 +426,305 @@ function renderPosts() {
   const filtered = posts.filter(p =>
     (currentCategory === "All" ||
       p.category === currentCategory) &&
-    (p.title + " " + p.content + " " +
-      p.author + " " + p.category)
-      .toLowerCase().includes(query)
+    [p.title, p.content, p.category, "GAEJAK"]
+      .join(" ").toLowerCase().includes(query)
   );
 
   document.getElementById("posts").innerHTML =
-    filtered.map(postCard).join("") ||
-    "<p>No posts found.</p>";
+    currentPage === "home"
+      ? filtered.map(postCard).join("") || "<p>No posts yet.</p>"
+      : "";
 
   document.getElementById("savedPosts").innerHTML =
-    posts.filter(p => p.saved).map(postCard).join("") ||
-    "<p>No saved posts yet.</p>";
+    currentPage === "saved"
+      ? posts.filter(p => saved.includes(p.id))
+          .map(postCard).join("") || "<p>No saved posts yet.</p>"
+      : "";
 
-  document.getElementById("myPosts").innerHTML =
-    posts.filter(p => p.own).map(postCard).join("") ||
-    "<p>Write your first post!</p>";
+  openComments.forEach(id => {
+    if (commentPanel(id)) fetchComments(id);
+  });
 }
 
 function showPage(page) {
-  ["home", "write", "saved", "profile"]
-    .forEach(id => {
-      document.getElementById(id)
-        .classList.toggle("hidden", id !== page);
-    });
+  if (page === "write" && !isAdmin) {
+    page = "profile";
+  }
+
+  currentPage = page;
+  openComments.clear();
+
+  ["home", "write", "saved", "profile"].forEach(id => {
+    document.getElementById(id)
+      .classList.toggle("hidden", id !== page);
+  });
+
   document.getElementById("hero")
     .classList.toggle("hidden", page !== "home");
+
   renderPosts();
   window.scrollTo(0, 0);
 }
 
-function publishPost() {
-  const author = document.getElementById("author")
-    .value.trim();
-  const title = document.getElementById("title")
-    .value.trim();
-  const content = document.getElementById("content")
-    .value.trim();
-  const category = document.getElementById("category")
-    .value;
+function updateAuth(session) {
+  isAdmin = session?.user?.id === ADMIN_ID;
 
-  if (!author || !title || !content) {
-    alert("Please fill in all fields.");
-    return;
-  }
+  document.getElementById("loginBox")
+    .classList.toggle("hidden", isAdmin);
 
-  posts.unshift({
-    id: Date.now().toString(),
-    author, title, content, category,
-    liked: false,
-    saved: false,
-    own: true,
-    date: new Date().toLocaleDateString()
-  });
+  document.getElementById("adminBox")
+    .classList.toggle("hidden", !isAdmin);
 
-  save();
-  document.getElementById("title").value = "";
-  document.getElementById("content").value = "";
-  document.getElementById("search").value = "";
-  currentCategory = "All";
-  renderCategories();
-  showPage("home");
-}
+  document.getElementById("writeNav")
+    .classList.toggle("hidden", !isAdmin);
 
-function likePost(index) {
-  posts[index].liked = !posts[index].liked;
-  save();
-  renderPosts();
-}
-
-function bookmarkPost(index) {
-  posts[index].saved = !posts[index].saved;
-  save();
-  renderPosts();
-}
-
-function deletePost(index) {
-  if (!posts[index].own) return;
-  if (confirm("Delete this post?")) {
-    posts.splice(index, 1);
-    save();
+  if (!isAdmin && currentPage === "write") {
+    showPage("profile");
+  } else {
     renderPosts();
   }
 }
 
-if (load("creviaDark", false)) {
+async function login(btn) {
+  btn.disabled = true;
+
+  try {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    const { data, error } = await db.auth.signInWithPassword({
+      email, password
+    });
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    document.getElementById("password").value = "";
+
+    if (data.user?.id !== ADMIN_ID) {
+      await db.auth.signOut();
+      alert("Administrator access only.");
+      return;
+    }
+
+    updateAuth(data.session);
+    alert("Login successful!");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function logout() {
+  const { error } = await db.auth.signOut();
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  updateAuth(null);
+  showPage("home");
+}
+
+async function publishPost(btn) {
+  if (!isAdmin) return;
+
+  const title = document.getElementById("title").value.trim();
+  const content = document.getElementById("content").value.trim();
+  const category = document.getElementById("category").value;
+
+  if (!title || !content) {
+    alert("Please fill in all fields.");
+    return;
+  }
+
+  btn.disabled = true;
+
+  try {
+    const { error } = await db.from("posts").insert({
+      title, content, category
+    });
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    document.getElementById("title").value = "";
+    document.getElementById("content").value = "";
+    document.getElementById("search").value = "";
+    currentCategory = "All";
+
+    renderCategories();
+    showPage("home");
+    await fetchPosts();
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function likePost(id) {
+  liked = liked.includes(id)
+    ? liked.filter(x => x !== id)
+    : [...liked, id];
+
+  saveLocal("creviaLiked", liked);
+  renderPosts();
+}
+
+function bookmarkPost(id) {
+  saved = saved.includes(id)
+    ? saved.filter(x => x !== id)
+    : [...saved, id];
+
+  saveLocal("creviaSaved", saved);
+  renderPosts();
+}
+
+async function deletePost(id, btn) {
+  if (!isAdmin || !confirm("Delete this post?")) return;
+
+  btn.disabled = true;
+
+  try {
+    const { error } = await db.from("posts")
+      .delete().eq("id", id).select("id");
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    await fetchPosts();
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function commentPanel(id) {
+  return document.getElementById(
+    "comments-" + currentPage + "-" + id
+  );
+}
+
+function toggleComments(id) {
+  const panel = commentPanel(id);
+  if (!panel) return;
+
+  if (openComments.has(id)) {
+    openComments.delete(id);
+    panel.classList.add("hidden");
+  } else {
+    openComments.add(id);
+    panel.classList.remove("hidden");
+    fetchComments(id);
+  }
+}
+
+async function fetchComments(id) {
+  const panel = commentPanel(id);
+  if (!panel) return;
+
+  const list = panel.querySelector(".commentList");
+  list.textContent = "Loading comments...";
+
+  const { data, error } = await db.from("comments")
+    .select("id,nickname,content,created_at")
+    .eq("post_id", id)
+    .order("created_at", { ascending: true })
+    .limit(100);
+
+  if (error) {
+    list.textContent = error.message;
+    return;
+  }
+
+  list.innerHTML = (data || [])
+    .filter(c => validId(c.id))
+    .map(c => `
+      <div class="comment">
+        <strong>${esc(c.nickname)}</strong>
+        <small>${esc(dateText(c.created_at))}</small>
+        <p>${esc(c.content)}</p>
+        ${isAdmin ? `
+          <button onclick="deleteComment('${c.id}','${id}',this)">
+            Delete
+          </button>
+        ` : ""}
+      </div>
+    `).join("") || "<p>No comments yet.</p>";
+}
+
+async function addComment(id, btn) {
+  const panel = commentPanel(id);
+  if (!panel) return;
+
+  const nickname = panel.querySelector(".nickname").value.trim();
+  const content = panel.querySelector(".commentContent").value.trim();
+
+  if (!nickname || !content) {
+    alert("Please enter a nickname and comment.");
+    return;
+  }
+
+  btn.disabled = true;
+
+  try {
+    const { error } = await db.from("comments").insert({
+      post_id: id, nickname, content
+    });
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    panel.querySelector(".commentContent").value = "";
+    await fetchComments(id);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function deleteComment(commentId, postId, btn) {
+  if (!isAdmin || !confirm("Delete this comment?")) return;
+
+  btn.disabled = true;
+
+  try {
+    const { error } = await db.from("comments")
+      .delete().eq("id", commentId).select("id");
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    await fetchComments(postId);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+if (loadLocal("creviaDark", false)) {
   document.body.classList.add("dark");
 }
 
 document.getElementById("theme").onclick = () => {
   document.body.classList.toggle("dark");
-  localStorage.setItem(
-    "creviaDark",
-    JSON.stringify(document.body.classList.contains("dark"))
-  );
+
+  saveLocal("creviaDark",
+    document.body.classList.contains("dark"));
 };
 
+db.auth.onAuthStateChange((event, session) => {
+  updateAuth(session);
+});
+
 renderCategories();
-renderPosts();
+fetchPosts();
 </script>
 </body>
 </html>
