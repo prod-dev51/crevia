@@ -675,9 +675,13 @@ async function addComment(id, btn) {
   btn.disabled = true;
 
   try {
-    const { error } = await db.from("comments").insert({
-      post_id: id, nickname, content
-    });
+    const { data, error } = await db.functions.invoke("create-comment", {
+  body: {
+    post_id: id,
+    nickname,
+    content
+  }
+});
 
     if (error) {
       alert(error.message);
