@@ -589,14 +589,17 @@ async function deletePost(id, btn) {
   btn.disabled = true;
 
   try {
-    const { error } = await db.from("posts")
+    const { data, error } = await db.from("posts")
       .delete().eq("id", id).select("id");
 
     if (error) {
       alert(error.message);
       return;
     }
-
+if (!data || data.length === 0) {
+  alert("Delete failed. Check permissions.");
+  return;
+}
     await fetchPosts();
   } finally {
     btn.disabled = false;
