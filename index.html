@@ -1,6 +1,1044 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crevia</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
-:root{--bg:#edf7f2;--card:#fff;--text:#183b30;--muted:#71877e;--accent:#27876b;--line:#dce8e1}body.dark{--bg:#121e1a;--card:#20312b;--text:#e1f5eb;--muted:#a4bcb1;--line:#35483f}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}header{position:sticky;top:0;z-index:10;background:var(--card);padding:16px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}.logo{font-size:28px;font-weight:bold;color:var(--accent)}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:10px 15px;background:var(--accent);color:white}button:disabled{opacity:.5;cursor:default}input,textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);margin-bottom:12px}textarea{min-height:100px;resize:vertical}.container{max-width:760px;margin:auto;padding:16px 16px 100px}.hero{max-width:760px;margin:16px auto 0;padding:0 16px}.cover{height:190px;background:linear-gradient(135deg,#b8e4d1,#e0f4eb);display:grid;place-items:center;overflow:hidden;border-radius:18px 18px 0 0;color:#183b30;text-align:center}.cover img{width:100%;height:100%;object-fit:cover}.strip{background:#245b49;color:white;padding:16px;display:flex;align-items:center;gap:12px;border-radius:0 0 18px 18px}.strip small{color:#d1e8dc}.identity{min-width:0;overflow-wrap:anywhere}.identity strong{font-size:23px;margin-right:8px}.avatar{width:44px;height:44px;flex-shrink:0;border-radius:50%;background:#cceade;color:#267c64;display:grid;place-items:center;font-weight:bold;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}.strip .avatar{width:64px;height:64px}.toolbar,.author,.actions{display:flex;align-items:center;gap:10px}.categories{display:flex;gap:8px;overflow:auto;padding:12px 0;flex:1}.categories button{white-space:nowrap;background:var(--card);color:var(--text)}.categories button.active{background:var(--accent);color:white}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px;min-width:0}small{color:var(--muted)}.content{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}.actions{flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px}.actions button{background:transparent;color:var(--accent);padding:8px}.comment{border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}.comment p{white-space:pre-wrap}nav{position:fixed;bottom:0;width:100%;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:12px 4px;z-index:20}nav button{background:transparent;color:var(--text);font-size:12px;padding:6px}nav span{display:block;font-size:22px;margin-bottom:5px}.hidden{display:none!important}footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}.photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.photos button{padding:0;background:transparent;overflow:hidden}.photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}.photos button:only-child{grid-column:1/-1}.photos button:only-child img{aspect-ratio:16/9}.linkcard{display:block;padding:12px;border:1px solid var(--line);border-radius:12px;color:var(--accent);text-decoration:none;margin:8px 0;overflow-wrap:anywhere}.compact{width:100%;text-align:left;background:var(--card);color:var(--text);border:1px solid var(--line);display:flex;gap:12px;align-items:center;margin-bottom:8px}.compact img{width:64px;height:64px;object-fit:cover;border-radius:8px}.album{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.album .compact{display:block;margin:0;padding:8px}.album .compact img,.placeholder{width:100%;aspect-ratio:1;height:auto;object-fit:cover;border-radius:8px}.placeholder{display:grid;place-items:center;background:#cceade;color:#267c64;padding:12px;overflow:hidden}.compact strong{overflow-wrap:anywhere}.preview{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.preview img{width:80px;height:80px;object-fit:cover;border-radius:8px}.preview button{display:block;padding:5px;margin-top:4px}dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--text);width:min(92vw,700px);max-height:85vh;overflow:auto}dialog::backdrop{background:#0009}#viewDialog{position:fixed;bottom:0;top:auto;margin:0 auto;width:min(100%,760px);border-radius:20px 20px 0 0}#viewDialog button{display:block;width:100%;margin:8px 0}#lightbox img{width:100%;max-height:65vh;object-fit:contain}.controls{display:flex;justify-content:space-between;gap:8px;margin:10px 0}label{display:block;margin:8px 0}h2{overflow-wrap:anywhere}
-</style></head><body><header><div class="logo">Crevia</div><button id="theme" aria-label="Toggle dark mode">☾</button></header><section class="hero" id="hero"><div class="cover" id="cover"></div><div class="strip"><div id="heroAvatar"></div><div class="identity"><strong id="heroName"></strong><small id="heroEmail"></small><div id="heroBio"></div></div></div></section><main class="container"><section id="home"><input id="search" placeholder="Search posts..." oninput="renderPosts()"><div class="toolbar"><div class="categories" id="categories"></div><button onclick="$('viewDialog').showModal()" aria-label="Change view">▦</button></div><div id="status" role="status"></div><div id="posts"></div></section><section id="write" class="hidden"><div class="card"><h2>Write a new post</h2><input id="title" placeholder="Post title" maxlength="120"><select id="category"><option>Daily Life</option><option>Development</option><option>Novel</option><option>Art</option><option>Game</option><option>Free Talk</option></select><textarea id="content" placeholder="Write your story..." maxlength="20000"></textarea><label>Add photos (up to 5, 5 MB each)<input id="postFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple></label><div id="previews" class="preview"></div><h3>Links</h3><input id="linkTitle" placeholder="Link title" maxlength="120"><input id="linkUrl" type="url" placeholder="https://..."><button onclick="addLink()">Add Link</button><div id="draftLinks"></div><p><button onclick="publishPost(this)">Publish</button></p></div></section><section id="saved" class="hidden"><h2>Saved posts</h2><div id="savedPosts"></div></section><section id="profile" class="hidden"><div class="card" id="profileCard"></div><div class="card" id="loginBox"><h2>Admin Login</h2><input id="email" type="email" placeholder="Email" autocomplete="username"><input id="password" type="password" placeholder="Password" autocomplete="current-password"><button onclick="login(this)">Login</button></div><div class="card hidden" id="adminBox"><h2>Administrator</h2><button onclick="showPage('write')">New Post</button> <button onclick="showPage('settings')">Settings</button> <button onclick="logout()">Logout</button></div></section><section id="settings" class="hidden"><div class="card"><h2>Blog Settings</h2><label>Nickname<input id="setName" maxlength="60"></label><label>Public email (visible to everyone)<input id="setEmail" type="email" maxlength="254"></label><label>Bio<textarea id="setBio" maxlength="500"></textarea></label><label>Profile photo<input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label><label><input type="checkbox" id="removeAvatar" style="width:auto"> Remove current profile photo</label><label>Cover photo<input id="coverFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label><label><input type="checkbox" id="removeCover" style="width:auto"> Remove current cover photo</label><button onclick="saveSettings(this)">Save Settings</button></div></section><footer id="footer"></footer></main><nav><button onclick="showPage('home')"><span>⌂</span>Home</button><button onclick="showPage('home');$('search').focus()"><span>⌕</span>Explore</button><button id="writeNav" class="hidden" onclick="showPage('write')"><span>✎</span>Write</button><button onclick="showPage('saved')"><span>♡</span>Saved</button><button onclick="showPage('profile')"><span>♙</span>My Blog</button></nav><dialog id="viewDialog"><h3>View style</h3><button onclick="setView('list')">☰ List</button><button onclick="setView('feed')">▤ Feed</button><button onclick="setView('album')">▦ Album</button><button onclick="$('viewDialog').close()">Cancel</button></dialog><dialog id="postDialog"><button onclick="$('postDialog').close()">Close</button><div id="detail"></div></dialog><dialog id="lightbox"><div class="controls"><button onclick="movePhoto(-1)">‹</button><button onclick="$('lightbox').close()">Close</button><button onclick="movePhoto(1)">›</button></div><img id="largePhoto" alt="Post photo"><p id="photoCount"></p></dialog><script>
-const db=window.supabase.createClient('https://dumddjhezpnkusrbvrzy.supabase.co','sb_publishable_leFQD35mefieNqJKilHkvg_xthzSLSW');const ADMIN_ID='3aa4a27b-25f7-4ae8-aea6-61126f9d6e37';const $=id=>document.getElementById(id);const cats=['All','Daily Life','Development','Novel','Art','Game','Free Talk'];let posts=[],isAdmin=false,currentCategory='All',currentPage='home',openComments=new Set(),detailId=null,files=[],draftLinks=[],gallery=[],photoIndex=0,busy=false;let settings={nickname:'GAEJAK',public_email:'',bio:'',avatar_url:'',cover_url:''};function loadLocal(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}}function saveLocal(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{alert('Unable to save on this browser.')}}let saved=loadLocal('creviaSaved',[]),liked=loadLocal('creviaLiked',[]),view=loadLocal('creviaView','feed');if(!Array.isArray(saved))saved=[];if(!Array.isArray(liked))liked=[];if(!['list','feed','album'].includes(view))view='feed';function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function validId(id){return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)}function url(v){try{const u=new URL(v);return ['http:','https:'].includes(u.protocol)&&!u.username&&!u.password?u.href:''}catch{return ''}}function photos(p){return Array.isArray(p.images)?p.images.map(url).filter(Boolean):[]}function dateText(v){return new Date(v).toLocaleDateString()}function avatar(){const u=url(settings.avatar_url);return `<div class="avatar">${u?`<img src="${esc(u)}" alt="Profile">`:esc(settings.nickname.slice(0,1)||'G')}</div>`}function renderProfile(){const u=url(settings.cover_url);$('cover').innerHTML=u?`<img src="${esc(u)}" alt="Blog cover">`:'<div><h1>Your own little world.</h1><p>Create. Write. Share your story.</p></div>';$('heroAvatar').innerHTML=avatar();$('heroName').textContent=settings.nickname;$('heroEmail').textContent=settings.public_email;$('heroBio').textContent=settings.bio;$('profileCard').innerHTML=avatar()+`<h2>${esc(settings.nickname)}</h2><p>${esc(settings.bio)}</p><small>${esc(settings.public_email)}</small>`;$('footer').textContent='Crevia · Created by '+settings.nickname}async function fetchSettings(){const {data,error}=await db.from('blog_settings').select('*').eq('id',1).single();if(error){console.error(error);return false}settings={...settings,...data};renderProfile();renderPosts();return true}async function fetchPosts(){ $('status').textContent='Loading posts...';const {data,error}=await db.from('posts').select('id,title,content,category,created_at,images,links').order('created_at',{ascending:false}).limit(100);if(error){$('status').textContent='Unable to load posts: '+error.message;return false}posts=(data||[]).filter(p=>validId(p.id));$('status').textContent='';renderPosts();return true}function renderCategories(){$('categories').replaceChildren();cats.forEach(cat=>{const b=document.createElement('button');b.textContent=cat;b.className=cat===currentCategory?'active':'';b.onclick=()=>{currentCategory=cat;renderCategories();renderPosts()};$('categories').append(b)})}function postCard(p,scope=currentPage){const id=p.id;return `<article class="card"><div class="author">${avatar()}<div><strong>${esc(settings.nickname)}</strong><br><small>${esc(dateText(p.created_at))}</small></div></div><h2>${esc(p.title)}</h2><small>#${esc(p.category)}</small><p class="content">${esc(p.content)}</p><div class="photos">${photos(p).map((u,i)=>`<button onclick="openPhoto('${id}',${i})"><img loading="lazy" src="${esc(u)}" alt="Post photo ${i+1}"></button>`).join('')}</div>${(Array.isArray(p.links)?p.links:[]).filter(l=>l&&url(l.url)).map(l=>`<a class="linkcard" href="${esc(url(l.url))}" target="_blank" rel="noopener noreferrer"><strong>↗ ${esc(l.title)}</strong><br><small>${esc(url(l.url))}</small></a>`).join('')}<div class="actions"><button onclick="likePost('${id}')">${liked.includes(id)?'♥ Liked':'♡ Like'}</button><button onclick="bookmarkPost('${id}')">${saved.includes(id)?'★ Saved':'☆ Save'}</button><button onclick="toggleComments('${id}','${scope}')">💬 Comments</button>${isAdmin?`<button onclick="deletePost('${id}',this)">Delete</button>`:''}</div><div id="comments-${scope}-${id}" class="${openComments.has(scope+id)?'':'hidden'}"><h3>Comments</h3><div class="commentList"></div><input class="nickname" placeholder="Your nickname" maxlength="40"><textarea class="commentContent" placeholder="Write a comment..." maxlength="1000"></textarea><button onclick="addComment('${id}',this,'${scope}')">Send</button></div></article>`}function compact(p){const u=photos(p)[0];return `<button class="compact" onclick="openPost('${p.id}')">${u?`<img src="${esc(u)}" loading="lazy" alt="">`:view==='album'?`<div class="placeholder">${esc(p.title)}</div>`:''}<div><strong>${esc(p.title)}</strong><br><small>${esc(dateText(p.created_at))} · ${esc(p.category)}</small></div></button>`}function renderPosts(){const q=$('search').value.toLowerCase();const filtered=posts.filter(p=>(currentCategory==='All'||p.category===currentCategory)&&[p.title,p.content,p.category,settings.nickname].join(' ').toLowerCase().includes(q));const area=$('posts');area.className=view==='album'?'album':'';area.innerHTML=currentPage==='home'?filtered.map(p=>view==='feed'?postCard(p):compact(p)).join('')||'<p>No posts yet.</p>':'';$('savedPosts').innerHTML=currentPage==='saved'?posts.filter(p=>saved.includes(p.id)).map(p=>postCard(p)).join('')||'<p>No saved posts yet.</p>':'';if(detailId){const p=posts.find(p=>p.id===detailId);if(p)$('detail').innerHTML=postCard(p,'detail')}for(const p of posts)for(const s of ['home','saved','detail'])if(openComments.has(s+p.id)&&commentPanel(p.id,s))fetchComments(p.id,s)}function setView(v){view=v;saveLocal('creviaView',v);$('viewDialog').close();renderPosts()}function openPost(id){detailId=id;renderPosts();$('postDialog').showModal()}$('postDialog').addEventListener('close',()=>{detailId=null;$('detail').replaceChildren()});function openPhoto(id,i){gallery=photos(posts.find(p=>p.id===id)||{});photoIndex=i;if(!gallery.length)return;movePhoto(0);$('lightbox').showModal()}function movePhoto(n){if(!gallery.length)return;photoIndex=(photoIndex+n+gallery.length)%gallery.length;$('largePhoto').src=gallery[photoIndex];$('photoCount').textContent=`${photoIndex+1} / ${gallery.length}`}function showPage(p){if(['write','settings'].includes(p)&&!isAdmin)p='profile';currentPage=p;openComments.clear();for(const id of ['home','write','saved','profile','settings'])$(id).classList.toggle('hidden',id!==p);$('hero').classList.toggle('hidden',p!=='home');if(p==='settings'){$('setName').value=settings.nickname;$('setEmail').value=settings.public_email;$('setBio').value=settings.bio}renderPosts();window.scrollTo(0,0)}function updateAuth(s){isAdmin=s?.user?.id===ADMIN_ID;$('loginBox').classList.toggle('hidden',isAdmin);$('adminBox').classList.toggle('hidden',!isAdmin);$('writeNav').classList.toggle('hidden',!isAdmin);if(!isAdmin&&['write','settings'].includes(currentPage))showPage('profile');else renderPosts()}async function login(b){b.disabled=true;try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;$('password').value='';if(data.user?.id!==ADMIN_ID){await db.auth.signOut();throw Error('Administrator access only.')}updateAuth(data.session);alert('Login successful!')}catch(e){alert(e.message)}finally{b.disabled=false}}async function logout(){const {error}=await db.auth.signOut();if(error)return alert(error.message);updateAuth(null);showPage('home')}
-const types={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'};function checkFile(f){if(!types[f.type]||f.size>5242880||!f.size)throw Error('Choose a JPG, PNG, WEBP or GIF up to 5 MB..')}async function upload(f,folder){checkFile(f);const path=folder+'/'+crypto.randomUUID()+'.'+types[f.type];const {error}=await db.storage.from('crevia-images').upload(path,f,{upsert:false,contentType:f.type});if(error)throw error;return {path,url:db.storage.from('crevia-images').getPublicUrl(path).data.publicUrl}}async function cleanup(items){if(!items.length)return;const {error}=await db.storage.from('crevia-images').remove(items.map(x=>x.path));if(error)console.error('Cleanup failed',error)}$('postFiles').onchange=()=>{try{const incoming=[...$('postFiles').files];incoming.forEach(checkFile);if(files.length+incoming.length>5)throw Error('Maximum 5 photos.');files.push(...incoming.map(f=>({f,preview:URL.createObjectURL(f)})));renderDraft()}catch(e){alert(e.message)}$('postFiles').value=''};function removeFile(i){if(busy)return;URL.revokeObjectURL(files[i].preview);files.splice(i,1);renderDraft()}function addLink(){if(busy)return;const title=$('linkTitle').value.trim(),u=url($('linkUrl').value.trim());if(!title||!u)return alert('Enter a title and a valid HTTP or HTTPS URL.');if(draftLinks.length>=10)return alert('Maximum 10 links.');draftLinks.push({title,url:u});$('linkTitle').value=$('linkUrl').value='';renderDraft()}function removeLink(i){if(busy)return;draftLinks.splice(i,1);renderDraft()}function editLink(i){if(busy)return;const t=prompt('Link title',draftLinks[i].title);if(t===null)return;const u=prompt('URL',draftLinks[i].url);if(u===null)return;if(!t.trim()||!url(u))return alert('Invalid link.');draftLinks[i]={title:t.trim().slice(0,120),url:url(u)};renderDraft()}function renderDraft(){$('previews').innerHTML=files.map((x,i)=>`<div><img src="${esc(x.preview)}" alt="Preview"><button onclick="removeFile(${i})">Remove</button></div>`).join('');$('draftLinks').innerHTML=draftLinks.map((l,i)=>`<div class="linkcard">${esc(l.title)}<br><small>${esc(l.url)}</small><br><button onclick="editLink(${i})">Edit</button> <button onclick="removeLink(${i})">Remove</button></div>`).join('')}async function publishPost(b){if(!isAdmin||busy)return;const title=$('title').value.trim(),content=$('content').value.trim(),category=$('category').value;if(!title||(!content&&!files.length&&!draftLinks.length))return alert('Enter a title and content, photos or links.');if($('linkTitle').value.trim()||$('linkUrl').value.trim())return alert('Add or clear the unfinished link first.');busy=true;b.disabled=true;$('postFiles').disabled=true;let uploaded=[],attempted=false;try{for(const x of files)uploaded.push(await upload(x.f,'posts'));attempted=true;const {error}=await db.from('posts').insert({title,content,category,images:uploaded.map(x=>x.url),links:draftLinks});if(error)throw error;files.forEach(x=>URL.revokeObjectURL(x.preview));files=[];draftLinks=[];renderDraft();$('title').value=$('content').value=$('search').value='';currentCategory='All';renderCategories();showPage('home');await fetchPosts()}catch(e){if(!attempted)await cleanup(uploaded);alert(e.message)}finally{busy=false;b.disabled=false;$('postFiles').disabled=false}}async function saveSettings(b){if(!isAdmin||busy)return;const nickname=$('setName').value.trim(),public_email=$('setEmail').value.trim(),bio=$('setBio').value.trim();if(!nickname||!$('setEmail').checkValidity())return alert('Check nickname and email.');busy=true;b.disabled=true;let uploaded=[],attempted=false;try{const next={nickname,public_email,bio,avatar_url:$('removeAvatar').checked?'':settings.avatar_url,cover_url:$('removeCover').checked?'':settings.cover_url,updated_at:new Date().toISOString()};for(const [id,key,folder] of [['avatarFile','avatar_url','profile'],['coverFile','cover_url','cover']]){const f=$(id).files[0];if(f){const item=await upload(f,folder);uploaded.push(item);next[key]=item.url}}attempted=true;const {data,error}=await db.from('blog_settings').update(next).eq('id',1).select('id');if(error||!data?.length)throw error||Error('Update denied.');settings={...settings,...next};$('avatarFile').value=$('coverFile').value='';$('removeAvatar').checked=$('removeCover').checked=false;renderProfile();renderPosts();alert('Settings saved!')}catch(e){if(!attempted)await cleanup(uploaded);alert(e.message)}finally{busy=false;b.disabled=false}}function likePost(id){liked=liked.includes(id)?liked.filter(x=>x!==id):[...liked,id];saveLocal('creviaLiked',liked);renderPosts()}function bookmarkPost(id){saved=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];saveLocal('creviaSaved',saved);renderPosts()}async function deletePost(id,b){if(!isAdmin||!confirm('Delete this post?'))return;b.disabled=true;try{const {data,error}=await db.from('posts').delete().eq('id',id).select('id');if(error||!data?.length)throw error||Error('Delete failed. Check permissions.');if(detailId===id)$('postDialog').close();await fetchPosts()}catch(e){alert(e.message)}finally{b.disabled=false}}function commentPanel(id,s=currentPage){return $('comments-'+s+'-'+id)}function toggleComments(id,s){const p=commentPanel(id,s);if(!p)return;const key=s+id;if(openComments.has(key)){openComments.delete(key);p.classList.add('hidden')}else{openComments.add(key);p.classList.remove('hidden');fetchComments(id,s)}}async function fetchComments(id,s){const p=commentPanel(id,s);if(!p)return;const list=p.querySelector('.commentList');list.textContent='Loading comments...';const {data,error}=await db.from('comments').select('id,nickname,content,created_at').eq('post_id',id).order('created_at',{ascending:true}).limit(100);if(error){list.textContent=error.message;return}list.innerHTML=(data||[]).filter(c=>validId(c.id)).map(c=>`<div class="comment"><strong>${esc(c.nickname)}</strong> <small>${esc(dateText(c.created_at))}</small><p>${esc(c.content)}</p>${isAdmin?`<button onclick="deleteComment('${c.id}','${id}',this,'${s}')">Delete</button>`:''}</div>`).join('')||'<p>No comments yet.</p>'}async function addComment(id,b,s){const p=commentPanel(id,s);if(!p)return;const nickname=p.querySelector('.nickname').value.trim(),content=p.querySelector('.commentContent').value.trim();if(!nickname||!content)return alert('Please enter a nickname and comment.');b.disabled=true;try{const {error}=await db.functions.invoke('create-comment',{body:{post_id:id,nickname,content}});if(error)throw error;p.querySelector('.commentContent').value='';await fetchComments(id,s)}catch(e){alert(e.message)}finally{b.disabled=false}}async function deleteComment(cid,id,b,s){if(!isAdmin||!confirm('Delete this comment?'))return;b.disabled=true;try{const {data,error}=await db.from('comments').delete().eq('id',cid).select('id');if(error||!data?.length)throw error||Error('Delete denied.');await fetchComments(id,s)}catch(e){alert(e.message)}finally{b.disabled=false}}if(loadLocal('creviaDark',false))document.body.classList.add('dark');$('theme').onclick=()=>{document.body.classList.toggle('dark');saveLocal('creviaDark',document.body.classList.contains('dark'))};db.auth.onAuthStateChange((event,session)=>updateAuth(session));renderProfile();renderCategories();fetchSettings();fetchPosts();
-</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crevia</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* ===== Original Crevia theme (unchanged) ===== */
+:root{--bg:#edf7f2;--card:#fff;--text:#183b30;--muted:#71877e;--accent:#27876b;--line:#dce8e1}
+body.dark{--bg:#121e1a;--card:#20312b;--text:#e1f5eb;--muted:#a4bcb1;--line:#35483f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{position:sticky;top:0;z-index:10;background:var(--card);padding:16px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+.logo{font-size:28px;font-weight:bold;color:var(--accent)}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:12px;padding:10px 15px;background:var(--accent);color:white}
+button:disabled{opacity:.5;cursor:default}
+input,textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);margin-bottom:12px}
+textarea{min-height:100px;resize:vertical}
+.container{max-width:760px;margin:auto;padding:16px 16px 100px}
+.hero{max-width:760px;margin:16px auto 0;padding:0 16px}
+.cover{height:190px;background:linear-gradient(135deg,#b8e4d1,#e0f4eb);display:grid;place-items:center;overflow:hidden;border-radius:18px 18px 0 0;color:#183b30;text-align:center}
+.cover img{width:100%;height:100%;object-fit:cover}
+.strip{background:#245b49;color:white;padding:16px;display:flex;align-items:center;gap:12px;border-radius:0 0 18px 18px}
+.strip small{color:#d1e8dc}
+.identity{min-width:0;overflow-wrap:anywhere}
+.identity strong{font-size:23px;margin-right:8px}
+.avatar{width:44px;height:44px;flex-shrink:0;border-radius:50%;background:#cceade;color:#267c64;display:grid;place-items:center;font-weight:bold;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.strip .avatar{width:64px;height:64px}
+.toolbar,.author,.actions{display:flex;align-items:center;gap:10px}
+.categories{display:flex;gap:8px;overflow:auto;padding:12px 0;flex:1}
+.categories button{white-space:nowrap;background:var(--card);color:var(--text)}
+.categories button.active{background:var(--accent);color:white}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px;min-width:0}
+small{color:var(--muted)}
+.content{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+.actions{flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px}
+.actions button{background:transparent;color:var(--accent);padding:8px}
+.comment{border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}
+.comment p{white-space:pre-wrap}
+nav{position:fixed;bottom:0;width:100%;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:12px 4px;z-index:20}
+nav button{background:transparent;color:var(--text);font-size:12px;padding:6px}
+nav span{display:block;font-size:22px;margin-bottom:5px}
+.hidden{display:none!important}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
+.photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.photos button{padding:0;background:transparent;overflow:hidden}
+.photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+.photos button:only-child{grid-column:1/-1}
+.photos button:only-child img{aspect-ratio:16/9}
+.linkcard{display:block;padding:12px;border:1px solid var(--line);border-radius:12px;color:var(--accent);text-decoration:none;margin:8px 0;overflow-wrap:anywhere}
+.compact{width:100%;text-align:left;background:var(--card);color:var(--text);border:1px solid var(--line);display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.compact img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.album{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.album .compact{display:block;margin:0;padding:8px}
+.album .compact img,.placeholder{width:100%;aspect-ratio:1;height:auto;object-fit:cover;border-radius:8px}
+.placeholder{display:grid;place-items:center;background:#cceade;color:#267c64;padding:12px;overflow:hidden}
+.compact strong{overflow-wrap:anywhere}
+.preview{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.preview img{width:80px;height:80px;object-fit:cover;border-radius:8px}
+.preview button{display:block;padding:5px;margin-top:4px}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--text);width:min(92vw,700px);max-height:85vh;overflow:auto}
+dialog::backdrop{background:#0009}
+#viewDialog{position:fixed;bottom:0;top:auto;margin:0 auto;width:min(100%,760px);border-radius:20px 20px 0 0}
+#viewDialog button{display:block;width:100%;margin:8px 0}
+#lightbox img{width:100%;max-height:65vh;object-fit:contain}
+.controls{display:flex;justify-content:space-between;gap:8px;margin:10px 0}
+label{display:block;margin:8px 0}
+h2{overflow-wrap:anywhere}
+
+/* ===== Admin-only visitor analytics ===== */
+:root{--chart2:#8fd3bc;--soft:#f2f9f6;--track:#e3efe9}
+body.dark{--chart2:#3e7d68;--soft:#182a24;--track:#2a3d36}
+.titleLink{background:transparent;color:inherit;padding:0;border-radius:6px;text-align:left;font-weight:inherit;font-size:inherit;line-height:inherit}
+.titleLink:hover{color:var(--accent);text-decoration:underline}
+.adminActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.an-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.an-head h2{margin:0 0 4px}
+.an-head-actions{display:flex;gap:8px;flex-shrink:0}
+.an-head-actions button{padding:9px 12px}
+.ghostBtn{background:var(--card);color:var(--accent);border:1px solid var(--line)}
+.excludeRow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.excludeText{min-width:0}
+.excludeText strong{display:block;margin-bottom:4px}
+.excludeText small{display:block;line-height:1.45}
+.toggle{flex-shrink:0;width:52px;height:30px;border-radius:999px;background:var(--line);padding:3px;display:flex;align-items:center;transition:background .18s ease}
+.toggle span{display:block;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .18s ease}
+.toggle[aria-checked="true"]{background:var(--accent)}
+.toggle[aria-checked="true"] span{transform:translateX(22px)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:bold;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--text);line-height:1.2}
+.badge.excluded{background:#e3f4ec;color:#17624a;border-color:#b3dccb}
+.badge.counted{background:#fff3dd;color:#7a5200;border-color:#eed3a1}
+body.dark .badge.excluded{background:#1b3a2f;color:#a5e6cb;border-color:#2e5b4a}
+body.dark .badge.counted{background:#3c3017;color:#f5cf87;border-color:#5e4a22}
+.kpiGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
+.kpi span{display:block;font-size:11px;color:var(--muted);font-weight:bold;letter-spacing:.03em;text-transform:uppercase}
+.kpi strong{display:block;font-size:29px;line-height:1.15;margin:6px 0 4px;color:var(--text);overflow-wrap:anywhere}
+.kpi small{display:block;font-size:11px;line-height:1.35}
+.kpi.wide{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px}
+.kpi.wide strong{font-size:22px;margin:0}
+.kpi.wide div{min-width:0}
+.anCard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:16px;min-width:0}
+.anCard h3{margin:0 0 4px;font-size:17px;overflow-wrap:anywhere}
+.anCard .sub{display:block;margin-bottom:12px;font-size:12px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-bottom:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.legend .sw1{background:var(--accent)}
+.legend .sw2{background:var(--chart2)}
+.chartBox{height:120px;display:flex;align-items:stretch;gap:2px;padding-top:4px;border-bottom:1px solid var(--line)}
+.barCol{flex:1;min-width:0;display:flex;align-items:flex-end;height:100%}
+.barPair{display:flex;align-items:flex-end;gap:1px;width:100%;height:100%}
+.bar{display:block;flex:1;min-width:1px;border-radius:3px 3px 0 0}
+.bar.b1{background:var(--accent)}
+.bar.b2{background:var(--chart2)}
+.chartAxis{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:5px;gap:4px}
+.monthLabels{display:flex;gap:2px;margin-top:5px}
+.monthLabels span{flex:1;min-width:0;text-align:center;font-size:9px;color:var(--muted);overflow:hidden;white-space:nowrap}
+.dataTable{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.dataTable summary{cursor:pointer;font-weight:bold;color:var(--accent);font-size:13px;padding:4px 0}
+.tblScroll{overflow-x:auto;margin-top:8px}
+table.anTable{width:100%;border-collapse:collapse;font-size:12px}
+.anTable th,.anTable td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.anTable th{color:var(--muted);font-size:11px;white-space:nowrap}
+.anTable td.num,.anTable th.num{text-align:right;white-space:nowrap}
+.anTable td.title{overflow-wrap:anywhere;word-break:break-word;min-width:120px}
+.shareRow{margin-bottom:10px}
+.shareTop{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:4px}
+.shareName{overflow-wrap:anywhere;min-width:0}
+.shareVal{white-space:nowrap;color:var(--muted);font-size:12px}
+.shareTrack{height:8px;border-radius:999px;background:var(--track);overflow:hidden}
+.shareFill{display:block;height:100%;border-radius:999px;background:var(--accent)}
+.rankList{list-style:none;margin:0;padding:0}
+.rankList li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.rankList li:first-child{border-top:0;padding-top:0}
+.rankNo{flex-shrink:0;width:28px;height:28px;border-radius:50%;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;font-weight:bold;font-size:12px}
+.rankNo.top{background:var(--accent);color:#fff;border-color:var(--accent)}
+.rankBody{min-width:0;flex:1}
+.rankBody .titleLink{font-weight:bold;font-size:15px;line-height:1.35}
+.rankBody small{display:block;margin-top:3px;font-size:12px}
+.emptyBox{text-align:center;padding:26px 16px;color:var(--muted)}
+.emptyBox strong{display:block;color:var(--text);font-size:16px;margin-bottom:6px}
+.emptyLine{color:var(--muted);font-size:13px;margin:8px 0 0}
+.errBox{border-color:#e7c9c2;background:#fff7f4}
+body.dark .errBox{border-color:#5a3a33;background:#2e201c}
+.errBox .detail{display:block;margin-top:8px;overflow-wrap:anywhere}
+@media (max-width:420px){.kpi strong{font-size:25px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Crevia</div>
+  <button id="theme" aria-label="Toggle dark mode">☾</button>
+</header>
+
+<section class="hero" id="hero">
+  <div class="cover" id="cover"></div>
+  <div class="strip">
+    <div id="heroAvatar"></div>
+    <div class="identity">
+      <strong id="heroName"></strong>
+      <small id="heroEmail"></small>
+      <div id="heroBio"></div>
+    </div>
+  </div>
+</section>
+
+<main class="container">
+  <!-- HOME -->
+  <section id="home">
+    <input id="search" placeholder="Search posts..." oninput="renderPosts()">
+    <div class="toolbar">
+      <div class="categories" id="categories"></div>
+      <button onclick="$('viewDialog').showModal()" aria-label="Change view">▦</button>
+    </div>
+    <div id="status" role="status"></div>
+    <div id="posts"></div>
+  </section>
+
+  <!-- WRITE -->
+  <section id="write" class="hidden">
+    <div class="card">
+      <h2>Write a new post</h2>
+      <input id="title" placeholder="Post title" maxlength="120">
+      <select id="category">
+        <option>Daily Life</option>
+        <option>Development</option>
+        <option>Novel</option>
+        <option>Art</option>
+        <option>Game</option>
+        <option>Free Talk</option>
+      </select>
+      <textarea id="content" placeholder="Write your story..." maxlength="20000"></textarea>
+      <label>Add photos (up to 5, 5 MB each)<input id="postFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple></label>
+      <div id="previews" class="preview"></div>
+      <h3>Links</h3>
+      <input id="linkTitle" placeholder="Link title" maxlength="120">
+      <input id="linkUrl" type="url" placeholder="https://...">
+      <button onclick="addLink()">Add Link</button>
+      <div id="draftLinks"></div>
+      <p><button onclick="publishPost(this)">Publish</button></p>
+    </div>
+  </section>
+
+  <!-- SAVED -->
+  <section id="saved" class="hidden">
+    <h2>Saved posts</h2>
+    <div id="savedPosts"></div>
+  </section>
+
+  <!-- PROFILE / ADMIN -->
+  <section id="profile" class="hidden">
+    <div class="card" id="profileCard"></div>
+    <div class="card" id="loginBox">
+      <h2>Admin Login</h2>
+      <input id="email" type="email" placeholder="Email" autocomplete="username">
+      <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+      <button onclick="login(this)">Login</button>
+    </div>
+    <div class="card hidden" id="adminBox">
+      <h2>Administrator</h2>
+      <p><span class="badge" id="adminDeviceBadge">This device is counted</span></p>
+      <div class="adminActions">
+        <button onclick="showPage('write')">New Post</button>
+        <button id="adminAnalyticsBtn" onclick="showPage('analytics')">Analytics</button>
+        <button onclick="showPage('settings')">Settings</button>
+        <button onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="settings" class="hidden">
+    <div class="card">
+      <h2>Blog Settings</h2>
+      <label>Nickname<input id="setName" maxlength="60"></label>
+      <label>Public email (visible to everyone)<input id="setEmail" type="email" maxlength="254"></label>
+      <label>Bio<textarea id="setBio" maxlength="500"></textarea></label>
+      <label>Profile photo<input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+      <label><input type="checkbox" id="removeAvatar" style="width:auto"> Remove current profile photo</label>
+      <label>Cover photo<input id="coverFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+      <label><input type="checkbox" id="removeCover" style="width:auto"> Remove current cover photo</label>
+      <button onclick="saveSettings(this)">Save Settings</button>
+    </div>
+
+    <div class="anCard" id="settingsAnalyticsCard">
+      <h2 style="margin:0 0 6px;font-size:19px">Analytics Privacy</h2>
+      <div class="excludeRow">
+        <div class="excludeText">
+          <strong>Exclude this device from analytics</strong>
+          <small>Stays on even after you log out. Saved only in this browser (localStorage).</small>
+        </div>
+        <button type="button" class="toggle" id="settingsExcludeToggle" role="switch" aria-checked="false" aria-label="Exclude this device from analytics" onclick="toggleDeviceExcluded()"><span></span></button>
+      </div>
+      <p style="margin:12px 0 0"><span class="badge" id="settingsDeviceBadge">This device is counted</span></p>
+    </div>
+  </section>
+
+  <!-- ADMIN ANALYTICS (admin only) -->
+  <section id="analytics" class="hidden">
+    <div class="an-head">
+      <div>
+        <h2>Visitor Analytics</h2>
+        <small id="anUpdated">Admin only · Times in Asia/Seoul (KST)</small>
+      </div>
+      <div class="an-head-actions">
+        <button class="ghostBtn" onclick="showPage('profile')">Back</button>
+        <button id="anRefresh" onclick="loadAnalytics()">Refresh</button>
+      </div>
+    </div>
+
+    <div class="anCard" id="anExcludeCard">
+      <div class="excludeRow">
+        <div class="excludeText">
+          <strong>Exclude this device from analytics</strong>
+          <small>Visits from the administrator are never counted while logged in. Turn this on for each device you use — it stays saved in this browser even after you log out.</small>
+        </div>
+        <button type="button" class="toggle" id="analyticsExcludeToggle" role="switch" aria-checked="false" aria-label="Exclude this device from analytics" onclick="toggleDeviceExcluded()"><span></span></button>
+      </div>
+      <p style="margin:12px 0 0"><span class="badge" id="analyticsDeviceBadge">This device is counted</span></p>
+    </div>
+
+    <div id="analyticsBody"></div>
+  </section>
+
+  <footer id="footer"></footer>
+</main>
+
+<nav>
+  <button onclick="showPage('home')"><span>⌂</span>Home</button>
+  <button onclick="showPage('home');$('search').focus()"><span>⌕</span>Explore</button>
+  <button id="writeNav" class="hidden" onclick="showPage('write')"><span>✎</span>Write</button>
+  <button onclick="showPage('saved')"><span>♡</span>Saved</button>
+  <button onclick="showPage('profile')"><span>♙</span>My Blog</button>
+</nav>
+
+<dialog id="viewDialog">
+  <h3>View style</h3>
+  <button onclick="setView('list')">☰ List</button>
+  <button onclick="setView('feed')">▤ Feed</button>
+  <button onclick="setView('album')">▦ Album</button>
+  <button onclick="$('viewDialog').close()">Cancel</button>
+</dialog>
+
+<dialog id="postDialog">
+  <button onclick="$('postDialog').close()">Close</button>
+  <div id="detail"></div>
+</dialog>
+
+<dialog id="lightbox">
+  <div class="controls">
+    <button onclick="movePhoto(-1)">‹</button>
+    <button onclick="$('lightbox').close()">Close</button>
+    <button onclick="movePhoto(1)">›</button>
+  </div>
+  <img id="largePhoto" alt="Post photo">
+  <p id="photoCount"></p>
+</dialog>
+
+<script>
+/* =========================================================================
+   Crevia — single-file app (Supabase backend)
+   ========================================================================= */
+
+const db = window.supabase.createClient(
+  'https://dumddjhezpnkusrbvrzy.supabase.co',
+  'sb_publishable_leFQD35mefieNqJKilHkvg_xthzSLSW'
+);
+const ADMIN_ID = '3aa4a27b-25f7-4ae8-aea6-61126f9d6e37';
+const $ = id => document.getElementById(id);
+const cats = ['All', 'Daily Life', 'Development', 'Novel', 'Art', 'Game', 'Free Talk'];
+
+let posts = [], isAdmin = false, currentCategory = 'All', currentPage = 'home', openComments = new Set(),
+    detailId = null, files = [], draftLinks = [], gallery = [], photoIndex = 0, busy = false;
+
+let settings = { nickname: 'GAEJAK', public_email: '', bio: '', avatar_url: '', cover_url: '' };
+
+function loadLocal(k, f) { try { return JSON.parse(localStorage.getItem(k)) ?? f } catch { return f } }
+function saveLocal(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch { alert('Unable to save on this browser.') } }
+
+let saved = loadLocal('creviaSaved', []);
+let liked = loadLocal('creviaLiked', []);
+let view = loadLocal('creviaView', 'feed');
+if (!Array.isArray(saved)) saved = [];
+if (!Array.isArray(liked)) liked = [];
+if (!['list', 'feed', 'album'].includes(view)) view = 'feed';
+
+/* ---------- small helpers ---------- */
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function validId(id) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+}
+function url(v) {
+  try {
+    const u = new URL(v);
+    return ['http:', 'https:'].includes(u.protocol) && !u.username && !u.password ? u.href : '';
+  } catch { return ''; }
+}
+function photos(p) { return Array.isArray(p.images) ? p.images.map(url).filter(Boolean) : []; }
+function dateText(v) { return new Date(v).toLocaleDateString(); }
+
+function avatar() {
+  const u = url(settings.avatar_url);
+  return `<div class="avatar">${u ? `<img src="${esc(u)}" alt="Profile">` : esc(settings.nickname.slice(0, 1) || 'G')}</div>`;
+}
+
+/* ---------- profile / settings data ---------- */
+function renderProfile() {
+  const u = url(settings.cover_url);
+  $('cover').innerHTML = u
+    ? `<img src="${esc(u)}" alt="Blog cover">`
+    : '<div><h1>Your own little world.</h1><p>Create. Write. Share your story.</p></div>';
+  $('heroAvatar').innerHTML = avatar();
+  $('heroName').textContent = settings.nickname;
+  $('heroEmail').textContent = settings.public_email;
+  $('heroBio').textContent = settings.bio;
+  $('profileCard').innerHTML = avatar() + `<h2>${esc(settings.nickname)}</h2><p>${esc(settings.bio)}</p><small>${esc(settings.public_email)}</small>`;
+  $('footer').textContent = 'Crevia · Created by ' + settings.nickname;
+}
+
+async function fetchSettings() {
+  const { data, error } = await db.from('blog_settings').select('*').eq('id', 1).single();
+  if (error) { console.error(error); return false; }
+  settings = { ...settings, ...data };
+  renderProfile();
+  renderPosts();
+  return true;
+}
+
+async function fetchPosts() {
+  $('status').textContent = 'Loading posts...';
+  const { data, error } = await db.from('posts').select('id,title,content,category,created_at,images,links').order('created_at', { ascending: false }).limit(100);
+  if (error) { $('status').textContent = 'Unable to load posts: ' + error.message; return false; }
+  posts = (data || []).filter(p => validId(p.id));
+  $('status').textContent = '';
+  renderPosts();
+  return true;
+}
+
+/* ---------- post list ---------- */
+function renderCategories() {
+  $('categories').replaceChildren();
+  cats.forEach(cat => {
+    const b = document.createElement('button');
+    b.textContent = cat;
+    b.className = cat === currentCategory ? 'active' : '';
+    b.onclick = () => { currentCategory = cat; renderCategories(); renderPosts(); };
+    $('categories').append(b);
+  });
+}
+
+function postCard(p, scope = currentPage) {
+  const id = p.id;
+  const titleHtml = scope === 'detail'
+    ? esc(p.title)
+    : `<button class="titleLink" onclick="openPost('${id}')">${esc(p.title)}</button>`;
+  return `<article class="card">
+    <div class="author">${avatar()}<div><strong>${esc(settings.nickname)}</strong><br><small>${esc(dateText(p.created_at))}</small></div></div>
+    <h2>${titleHtml}</h2>
+    <small>#${esc(p.category)}</small>
+    <p class="content">${esc(p.content)}</p>
+    <div class="photos">${photos(p).map((u, i) => `<button onclick="openPhoto('${id}',${i})"><img loading="lazy" src="${esc(u)}" alt="Post photo ${i + 1}"></button>`).join('')}</div>
+    ${(Array.isArray(p.links) ? p.links : []).filter(l => l && url(l.url)).map(l => `<a class="linkcard" href="${esc(url(l.url))}" target="_blank" rel="noopener noreferrer"><strong>↗ ${esc(l.title)}</strong><br><small>${esc(url(l.url))}</small></a>`).join('')}
+    <div class="actions">${scope === 'detail' ? '' : `<button onclick="openPost('${id}')">View</button>`}<button onclick="likePost('${id}')">${liked.includes(id) ? '♥ Liked' : '♡ Like'}</button><button onclick="bookmarkPost('${id}')">${saved.includes(id) ? '★ Saved' : '☆ Save'}</button><button onclick="toggleComments('${id}','${scope}')">💬 Comments</button>${isAdmin ? `<button onclick="deletePost('${id}',this)">Delete</button>` : ''}</div>
+    <div id="comments-${scope}-${id}" class="${openComments.has(scope + id) ? '' : 'hidden'}"><h3>Comments</h3><div class="commentList"></div><input class="nickname" placeholder="Your nickname" maxlength="40"><textarea class="commentContent" placeholder="Write a comment..." maxlength="1000"></textarea><button onclick="addComment('${id}',this,'${scope}')">Send</button></div>
+  </article>`;
+}
+
+function compact(p) {
+  const u = photos(p)[0];
+  return `<button class="compact" onclick="openPost('${p.id}')">${u ? `<img src="${esc(u)}" loading="lazy" alt="">` : view === 'album' ? `<div class="placeholder">${esc(p.title)}</div>` : ''}<div><strong>${esc(p.title)}</strong><br><small>${esc(dateText(p.created_at))} · ${esc(p.category)}</small></div></button>`;
+}
+
+function renderPosts() {
+  const q = $('search').value.toLowerCase();
+  const filtered = posts.filter(p => (currentCategory === 'All' || p.category === currentCategory) && [p.title, p.content, p.category, settings.nickname].join(' ').toLowerCase().includes(q));
+  const area = $('posts');
+  area.className = view === 'album' ? 'album' : '';
+  area.innerHTML = currentPage === 'home'
+    ? filtered.map(p => view === 'feed' ? postCard(p) : compact(p)).join('') || '<p>No posts yet.</p>'
+    : '';
+  $('savedPosts').innerHTML = currentPage === 'saved'
+    ? posts.filter(p => saved.includes(p.id)).map(p => postCard(p)).join('') || '<p>No saved posts yet.</p>'
+    : '';
+  if (detailId) {
+    const p = posts.find(p => p.id === detailId);
+    if (p) $('detail').innerHTML = postCard(p, 'detail');
+  }
+  for (const p of posts) for (const s of ['home', 'saved', 'detail']) if (openComments.has(s + p.id) && commentPanel(p.id, s)) fetchComments(p.id, s);
+}
+
+function setView(v) { view = v; saveLocal('creviaView', v); $('viewDialog').close(); renderPosts(); }
+
+/* ---------- post modal / photo lightbox ---------- */
+function openPost(id) {
+  if (!validId(id || '')) return;
+  detailId = id;
+  renderPosts();
+  if (!$('postDialog').open) $('postDialog').showModal();
+  trackEvent('post_view', id);
+}
+$('postDialog').addEventListener('close', () => { detailId = null; $('detail').replaceChildren(); });
+
+function openPhoto(id, i) {
+  gallery = photos(posts.find(p => p.id === id) || {});
+  photoIndex = i;
+  if (!gallery.length) return;
+  movePhoto(0);
+  $('lightbox').showModal();
+}
+function movePhoto(n) {
+  if (!gallery.length) return;
+  photoIndex = (photoIndex + n + gallery.length) % gallery.length;
+  $('largePhoto').src = gallery[photoIndex];
+  $('photoCount').textContent = `${photoIndex + 1} / ${gallery.length}`;
+}
+
+/* ---------- page routing & auth ---------- */
+function showPage(p) {
+  if (['write', 'settings', 'analytics'].includes(p) && !isAdmin) p = 'profile';
+  currentPage = p;
+  openComments.clear();
+  for (const id of ['home', 'write', 'saved', 'profile', 'settings', 'analytics']) $(id).classList.toggle('hidden', id !== p);
+  $('hero').classList.toggle('hidden', p !== 'home');
+  if (p === 'settings') {
+    $('setName').value = settings.nickname;
+    $('setEmail').value = settings.public_email;
+    $('setBio').value = settings.bio;
+  }
+  if (p === 'analytics') {
+    refreshExcludeUI();
+    loadAnalytics();
+  }
+  renderPosts();
+  window.scrollTo(0, 0);
+}
+
+function updateAuth(s) {
+  isAdmin = s?.user?.id === ADMIN_ID;
+  $('loginBox').classList.toggle('hidden', isAdmin);
+  $('adminBox').classList.toggle('hidden', !isAdmin);
+  $('writeNav').classList.toggle('hidden', !isAdmin);
+  refreshExcludeUI();
+  if (!isAdmin && ['write', 'settings', 'analytics'].includes(currentPage)) showPage('profile');
+  else renderPosts();
+}
+
+async function login(b) {
+  b.disabled = true;
+  try {
+    const { data, error } = await db.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value });
+    if (error) throw error;
+    $('password').value = '';
+    if (data.user?.id !== ADMIN_ID) { await db.auth.signOut(); throw Error('Administrator access only.'); }
+    updateAuth(data.session);
+    alert('Login successful!');
+  } catch (e) { alert(e.message); }
+  finally { b.disabled = false; }
+}
+
+async function logout() {
+  const { error } = await db.auth.signOut();
+  if (error) return alert(error.message);
+  updateAuth(null);
+  showPage('home');
+}
+/* NOTE: logout() never clears creviaExcludeMe — an excluded device stays excluded. */
+
+/* ---------- write / upload ---------- */
+const types = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' };
+function checkFile(f) { if (!types[f.type] || f.size > 5242880 || !f.size) throw Error('Choose a JPG, PNG, WEBP or GIF up to 5 MB..'); }
+
+async function upload(f, folder) {
+  checkFile(f);
+  const path = folder + '/' + crypto.randomUUID() + '.' + types[f.type];
+  const { error } = await db.storage.from('crevia-images').upload(path, f, { upsert: false, contentType: f.type });
+  if (error) throw error;
+  return { path, url: db.storage.from('crevia-images').getPublicUrl(path).data.publicUrl };
+}
+async function cleanup(items) {
+  if (!items.length) return;
+  const { error } = await db.storage.from('crevia-images').remove(items.map(x => x.path));
+  if (error) console.error('Cleanup failed', error);
+}
+
+$('postFiles').onchange = () => {
+  try {
+    const incoming = [...$('postFiles').files];
+    incoming.forEach(checkFile);
+    if (files.length + incoming.length > 5) throw Error('Maximum 5 photos.');
+    files.push(...incoming.map(f => ({ f, preview: URL.createObjectURL(f) })));
+    renderDraft();
+  } catch (e) { alert(e.message); }
+  $('postFiles').value = '';
+};
+function removeFile(i) { if (busy) return; URL.revokeObjectURL(files[i].preview); files.splice(i, 1); renderDraft(); }
+function addLink() {
+  if (busy) return;
+  const title = $('linkTitle').value.trim(), u = url($('linkUrl').value.trim());
+  if (!title || !u) return alert('Enter a title and a valid HTTP or HTTPS URL.');
+  if (draftLinks.length >= 10) return alert('Maximum 10 links.');
+  draftLinks.push({ title, url: u });
+  $('linkTitle').value = $('linkUrl').value = '';
+  renderDraft();
+}
+function removeLink(i) { if (busy) return; draftLinks.splice(i, 1); renderDraft(); }
+function editLink(i) {
+  if (busy) return;
+  const t = prompt('Link title', draftLinks[i].title);
+  if (t === null) return;
+  const u = prompt('URL', draftLinks[i].url);
+  if (u === null) return;
+  if (!t.trim() || !url(u)) return alert('Invalid link.');
+  draftLinks[i] = { title: t.trim().slice(0, 120), url: url(u) };
+  renderDraft();
+}
+function renderDraft() {
+  $('previews').innerHTML = files.map((x, i) => `<div><img src="${esc(x.preview)}" alt="Preview"><button onclick="removeFile(${i})">Remove</button></div>`).join('');
+  $('draftLinks').innerHTML = draftLinks.map((l, i) => `<div class="linkcard">${esc(l.title)}<br><small>${esc(l.url)}</small><br><button onclick="editLink(${i})">Edit</button> <button onclick="removeLink(${i})">Remove</button></div>`).join('');
+}
+
+async function publishPost(b) {
+  if (!isAdmin || busy) return;
+  const title = $('title').value.trim(), content = $('content').value.trim(), category = $('category').value;
+  if (!title || (!content && !files.length && !draftLinks.length)) return alert('Enter a title and content, photos or links.');
+  if ($('linkTitle').value.trim() || $('linkUrl').value.trim()) return alert('Add or clear the unfinished link first.');
+  busy = true; b.disabled = true; $('postFiles').disabled = true;
+  let uploaded = [], attempted = false;
+  try {
+    for (const x of files) uploaded.push(await upload(x.f, 'posts'));
+    attempted = true;
+    const { error } = await db.from('posts').insert({ title, content, category, images: uploaded.map(x => x.url), links: draftLinks });
+    if (error) throw error;
+    files.forEach(x => URL.revokeObjectURL(x.preview));
+    files = []; draftLinks = [];
+    renderDraft();
+    $('title').value = $('content').value = $('search').value = '';
+    currentCategory = 'All';
+    renderCategories();
+    showPage('home');
+    await fetchPosts();
+  } catch (e) {
+    if (!attempted) await cleanup(uploaded);
+    alert(e.message);
+  } finally { busy = false; b.disabled = false; $('postFiles').disabled = false; }
+}
+
+async function saveSettings(b) {
+  if (!isAdmin || busy) return;
+  const nickname = $('setName').value.trim(), public_email = $('setEmail').value.trim(), bio = $('setBio').value.trim();
+  if (!nickname || !$('setEmail').checkValidity()) return alert('Check nickname and email.');
+  busy = true; b.disabled = true;
+  let uploaded = [], attempted = false;
+  try {
+    const next = {
+      nickname, public_email, bio,
+      avatar_url: $('removeAvatar').checked ? '' : settings.avatar_url,
+      cover_url: $('removeCover').checked ? '' : settings.cover_url,
+      updated_at: new Date().toISOString()
+    };
+    for (const [id, key, folder] of [['avatarFile', 'avatar_url', 'profile'], ['coverFile', 'cover_url', 'cover']]) {
+      const f = $(id).files[0];
+      if (f) { const item = await upload(f, folder); uploaded.push(item); next[key] = item.url; }
+    }
+    attempted = true;
+    const { data, error } = await db.from('blog_settings').update(next).eq('id', 1).select('id');
+    if (error || !data?.length) throw error || Error('Update denied.');
+    settings = { ...settings, ...next };
+    $('avatarFile').value = $('coverFile').value = '';
+    $('removeAvatar').checked = $('removeCover').checked = false;
+    renderProfile(); renderPosts();
+    alert('Settings saved!');
+  } catch (e) {
+    if (!attempted) await cleanup(uploaded);
+    alert(e.message);
+  } finally { busy = false; b.disabled = false; }
+}
+
+/* ---------- likes / bookmarks / comments ---------- */
+function likePost(id) { liked = liked.includes(id) ? liked.filter(x => x !== id) : [...liked, id]; saveLocal('creviaLiked', liked); renderPosts(); }
+function bookmarkPost(id) { saved = saved.includes(id) ? saved.filter(x => x !== id) : [...saved, id]; saveLocal('creviaSaved', saved); renderPosts(); }
+
+async function deletePost(id, b) {
+  if (!isAdmin || !confirm('Delete this post?')) return;
+  b.disabled = true;
+  try {
+    const { data, error } = await db.from('posts').delete().eq('id', id).select('id');
+    if (error || !data?.length) throw error || Error('Delete failed. Check permissions.');
+    if (detailId === id) $('postDialog').close();
+    await fetchPosts();
+  } catch (e) { alert(e.message); }
+  finally { b.disabled = false; }
+}
+
+function commentPanel(id, s = currentPage) { return $('comments-' + s + '-' + id); }
+
+function toggleComments(id, s) {
+  const p = commentPanel(id, s);
+  if (!p) return;
+  const key = s + id;
+  if (openComments.has(key)) { openComments.delete(key); p.classList.add('hidden'); }
+  else { openComments.add(key); p.classList.remove('hidden'); fetchComments(id, s); }
+}
+
+async function fetchComments(id, s) {
+  const p = commentPanel(id, s);
+  if (!p) return;
+  const list = p.querySelector('.commentList');
+  list.textContent = 'Loading comments...';
+  const { data, error } = await db.from('comments').select('id,nickname,content,created_at').eq('post_id', id).order('created_at', { ascending: true }).limit(100);
+  if (error) { list.textContent = error.message; return; }
+  list.innerHTML = (data || []).filter(c => validId(c.id)).map(c => `<div class="comment"><strong>${esc(c.nickname)}</strong> <small>${esc(dateText(c.created_at))}</small><p>${esc(c.content)}</p>${isAdmin ? `<button onclick="deleteComment('${c.id}','${id}',this,'${s}')">Delete</button>` : ''}</div>`).join('') || '<p>No comments yet.</p>';
+}
+
+async function addComment(id, b, s) {
+  const p = commentPanel(id, s);
+  if (!p) return;
+  const nickname = p.querySelector('.nickname').value.trim(), content = p.querySelector('.commentContent').value.trim();
+  if (!nickname || !content) return alert('Please enter a nickname and comment.');
+  b.disabled = true;
+  try {
+    const { error } = await db.functions.invoke('create-comment', { body: { post_id: id, nickname, content } });
+    if (error) throw error;
+    p.querySelector('.commentContent').value = '';
+    await fetchComments(id, s);
+  } catch (e) { alert(e.message); }
+  finally { b.disabled = false; }
+}
+
+async function deleteComment(cid, id, b, s) {
+  if (!isAdmin || !confirm('Delete this comment?')) return;
+  b.disabled = true;
+  try {
+    const { data, error } = await db.from('comments').delete().eq('id', cid).select('id');
+    if (error || !data?.length) throw error || Error('Delete denied.');
+    await fetchComments(id, s);
+  } catch (e) { alert(e.message); }
+  finally { b.disabled = false; }
+}
+
+/* =========================================================================
+   Visitor analytics — tracking (client side)
+   -------------------------------------------------------------------------
+   * Random per-browser UUID in localStorage: creviaVisitorId
+   * Admin (isAdmin) is NEVER tracked; server also rejects the admin JWT.
+   * Persistent device exclusion flag: localStorage creviaExcludeMe = '1' | '0'
+     (never cleared by logout()).
+   * 30-minute sessionStorage guard mirrors the server-side DB cooldown.
+   * Any failure is silent (console.debug) — visitors never see tracking errors.
+   ========================================================================= */
+const VISITOR_KEY = 'creviaVisitorId';
+const EXCLUDE_KEY = 'creviaExcludeMe';
+const TRACK_COOLDOWN_MS = 30 * 60 * 1000;
+
+function isDeviceExcluded() {
+  try { return localStorage.getItem(EXCLUDE_KEY) === '1'; } catch { return false; }
+}
+
+function refreshExcludeUI() {
+  const excluded = isDeviceExcluded();
+  const label = excluded ? 'This device is excluded' : 'This device is counted';
+  const cls = 'badge ' + (excluded ? 'excluded' : 'counted');
+  for (const id of ['analyticsDeviceBadge', 'settingsDeviceBadge', 'adminDeviceBadge']) {
+    const el = $(id);
+    if (el) { el.textContent = label; el.className = cls; }
+  }
+  for (const id of ['analyticsExcludeToggle', 'settingsExcludeToggle']) {
+    const t = $(id);
+    if (t) t.setAttribute('aria-checked', excluded ? 'true' : 'false');
+  }
+}
+
+function toggleDeviceExcluded() {
+  try { localStorage.setItem(EXCLUDE_KEY, isDeviceExcluded() ? '0' : '1'); }
+  catch (e) { return alert('Unable to save on this browser.'); }
+  refreshExcludeUI();
+}
+
+function getVisitorId() {
+  let id = null;
+  try { id = localStorage.getItem(VISITOR_KEY); } catch {}
+  if (!id || !validId(id)) {
+    id = crypto.randomUUID();
+    try { localStorage.setItem(VISITOR_KEY, id); } catch {}
+  }
+  return id;
+}
+
+function trackGuardKey(k) { return 'creviaTrack:' + k; }
+function shouldSkipTrack(k) {
+  try {
+    const last = Number(sessionStorage.getItem(trackGuardKey(k)) || 0);
+    return !!last && Date.now() - last < TRACK_COOLDOWN_MS;
+  } catch { return false; }
+}
+function markTracked(k) { try { sessionStorage.setItem(trackGuardKey(k), String(Date.now())); } catch {} }
+function clearTracked(k) { try { sessionStorage.removeItem(trackGuardKey(k)); } catch {} }
+
+async function trackEvent(eventType, postId) {
+  if (isAdmin || isDeviceExcluded()) return;              // never count the admin / excluded device
+  const isPost = eventType === 'post_view';
+  if (isPost && !validId(postId || '')) return;
+  const key = isPost ? 'post:' + postId : 'site';
+  if (shouldSkipTrack(key)) return;                        // client-side cooldown guard
+  markTracked(key);
+  try {
+    const body = { event_type: eventType, visitor_id: getVisitorId() };
+    if (isPost) body.post_id = postId;
+    else body.referrer = document.referrer || '';          // server strips path & query string
+    const { error } = await db.functions.invoke('track-visit', { body });
+    if (error) throw error;
+  } catch (e) {
+    clearTracked(key);
+    console.debug('track-visit skipped:', e && e.message ? e.message : e);
+  }
+}
+
+/* =========================================================================
+   Visitor analytics — admin dashboard
+   ========================================================================= */
+let analyticsData = null, analyticsLoading = false, analyticsError = '', analyticsUpdatedAt = null;
+let regionNames = null;
+try { regionNames = new Intl.DisplayNames(['en'], { type: 'region' }); } catch {}
+
+const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function countryName(code) {
+  const cc = String(code || '').toUpperCase();
+  if (!/^[A-Z]{2}$/.test(cc) || cc === 'XX') return 'Unknown';
+  try { return (regionNames && regionNames.of(cc)) || cc; } catch { return cc; }
+}
+function countryFlag(code) {
+  const cc = String(code || '').toUpperCase();
+  if (!/^[A-Z]{2}$/.test(cc) || cc === 'XX') return '🌐';
+  return cc.replace(/./g, ch => String.fromCodePoint(127397 + ch.charCodeAt(0)));
+}
+function fmtNum(n) { const v = Number(n) || 0; return v.toLocaleString('en-US'); }
+function pctText(n) { const v = Number(n); return Number.isFinite(v) ? (Math.round(v * 10) / 10) + '%' : '0%'; }
+
+async function loadAnalytics() {
+  if (!isAdmin) { showPage('profile'); return; }
+  analyticsLoading = true;
+  analyticsError = '';
+  renderAnalytics();
+  try {
+    const { data, error } = await db.rpc('get_crevia_analytics', { p_days: 30, p_months: 12 });
+    if (error) throw error;
+    let d = data;
+    if (typeof d === 'string') { try { d = JSON.parse(d); } catch {} }
+    if (!d || typeof d !== 'object') throw new Error('Empty analytics response.');
+    analyticsData = d;
+    analyticsUpdatedAt = new Date();
+  } catch (e) {
+    analyticsData = null;
+    analyticsError = e && e.message ? e.message : String(e);
+    analyticsUpdatedAt = null;
+    console.debug('analytics load failed:', e);
+  } finally {
+    analyticsLoading = false;
+    renderAnalytics();
+  }
+}
+
+function renderAnalytics() {
+  const body = $('analyticsBody');
+  if (!body) return;
+  const refreshBtn = $('anRefresh');
+  refreshBtn.disabled = analyticsLoading;
+  refreshBtn.textContent = analyticsLoading ? 'Refreshing…' : 'Refresh';
+  $('anUpdated').textContent = analyticsUpdatedAt
+    ? 'Admin only · Last updated ' + analyticsUpdatedAt.toLocaleTimeString('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit' }) + ' KST'
+    : 'Admin only · Times in Asia/Seoul (KST)';
+
+  if (analyticsLoading && !analyticsData) {
+    body.innerHTML = '<div class="anCard emptyBox">Loading analytics…</div>';
+    return;
+  }
+  if (analyticsError) {
+    body.innerHTML = `<div class="anCard errBox" role="alert">
+      <h3>Could not load analytics</h3>
+      <p class="emptyLine" style="color:var(--text)">Analytics backend not connected yet. Run analytics_migration.sql and deploy track-visit.</p>
+      <small class="detail">${esc(analyticsError)}</small>
+    </div>`;
+    return;
+  }
+  const d = analyticsData;
+  if (!d || typeof d !== 'object') {
+    body.innerHTML = '<div class="anCard emptyBox"><strong>No visits recorded yet.</strong></div>';
+    return;
+  }
+
+  const s = d.summary || {};
+  const todayVisitors = Number(s.today_visitors) || 0;
+  const todayPv = Number(s.today_page_views) || 0;
+  const todayPostViews = Number(s.today_post_views) || 0;
+  const totalVisitors = Number(s.total_visitors) || 0;
+  const totalPv = Number(s.total_page_views) || 0;
+  const totalPostViews = Number(s.total_post_views) || 0;
+  const todayDate = s.today_date_kst || '';
+  const hasAny = totalPv > 0 || totalVisitors > 0 || totalPostViews > 0;
+
+  let html = `<div class="kpiGrid">
+    <div class="kpi"><span>Today Visitors</span><strong>${fmtNum(todayVisitors)}</strong><small>Unique · ${esc(todayDate)} KST</small></div>
+    <div class="kpi"><span>Today Page Views</span><strong>${fmtNum(todayPv)}</strong><small>Page views · ${esc(todayDate)} KST</small></div>
+    <div class="kpi"><span>Total Visitors</span><strong>${fmtNum(totalVisitors)}</strong><small>All-time unique visitors</small></div>
+    <div class="kpi"><span>Total Page Views</span><strong>${fmtNum(totalPv)}</strong><small>All-time page views</small></div>
+    <div class="kpi wide"><div><span>Total Post Views</span><small>${fmtNum(todayPostViews)} today · total opens of every post</small></div><strong>${fmtNum(totalPostViews)}</strong></div>
+  </div>`;
+
+  if (!hasAny) {
+    html += `<div class="anCard emptyBox">
+      <strong>No visits recorded yet.</strong>
+      <p style="margin:0 0 6px">Visits and post views from the administrator and from excluded devices are never counted.</p>
+      <small>Open Crevia from a visitor's browser or another device, read a post, then press Refresh.</small>
+    </div>`;
+    body.innerHTML = html;
+    return;
+  }
+
+  /* --- Daily (last 30 days) --- */
+  const daily = Array.isArray(d.daily) ? d.daily : [];
+  const dailyMax = Math.max(1, ...daily.map(x => Math.max(Number(x.visitors) || 0, Number(x.page_views) || 0)));
+  const dPct = v => (v > 0 ? Math.max(4, Math.round(v / dailyMax * 100)) : 0);
+  const dailyBars = daily.map(x => {
+    const v = Number(x.visitors) || 0, pv = Number(x.page_views) || 0;
+    return `<div class="barCol" title="${esc(x.date)} · ${v} visitors · ${pv} page views"><div class="barPair"><span class="bar b1" style="height:${dPct(v)}%"></span><span class="bar b2" style="height:${dPct(pv)}%"></span></div></div>`;
+  }).join('');
+  const dailyAxis = daily.length
+    ? [daily[0].date, daily[Math.floor(daily.length / 2)].date, daily[daily.length - 1].date].map(dt => esc(String(dt).slice(5)))
+    : ['', '', ''];
+  const dailyRows = [...daily].reverse().map(x => `<tr><td>${esc(x.date)}</td><td class="num">${fmtNum(x.visitors)}</td><td class="num">${fmtNum(x.page_views)}</td></tr>`).join('');
+
+  /* --- Monthly (last 12 months) --- */
+  const monthly = Array.isArray(d.monthly) ? d.monthly : [];
+  const monthlyMax = Math.max(1, ...monthly.map(x => Math.max(Number(x.visitors) || 0, Number(x.page_views) || 0)));
+  const mPct = v => (v > 0 ? Math.max(4, Math.round(v / monthlyMax * 100)) : 0);
+  const monthlyBars = monthly.map(x => {
+    const v = Number(x.visitors) || 0, pv = Number(x.page_views) || 0;
+    return `<div class="barCol" title="${esc(x.month)} · ${v} visitors · ${pv} page views"><div class="barPair"><span class="bar b1" style="height:${mPct(v)}%"></span><span class="bar b2" style="height:${mPct(pv)}%"></span></div></div>`;
+  }).join('');
+  const monthlyLabels = monthly.map(x => {
+    const m = Number(String(x.month).slice(5, 7));
+    return `<span>${MONTH_SHORT[m - 1] || ''}</span>`;
+  }).join('');
+  const monthlyRows = [...monthly].reverse().map(x => `<tr><td>${esc(x.month)}</td><td class="num">${fmtNum(x.visitors)}</td><td class="num">${fmtNum(x.page_views)}</td></tr>`).join('');
+
+  /* --- Countries --- */
+  const countries = Array.isArray(d.countries) ? d.countries : [];
+  const countriesHtml = countries.length
+    ? countries.map(c => {
+        const pct = Math.max(0, Math.min(100, Number(c.share_pct) || 0));
+        return `<div class="shareRow">
+          <div class="shareTop"><span class="shareName">${countryFlag(c.country_code)} ${esc(countryName(c.country_code))} <small>${esc(c.country_code || 'XX')}</small></span><span class="shareVal">${fmtNum(c.visits)} visits · ${pctText(pct)}</span></div>
+          <div class="shareTrack"><span class="shareFill" style="width:${pct}%"></span></div>
+        </div>`;
+      }).join('')
+    : '<p class="emptyLine">No visits recorded yet.</p>';
+
+  /* --- Referrers / traffic sources --- */
+  const referrers = Array.isArray(d.referrers) ? d.referrers : [];
+  const referrersHtml = referrers.length
+    ? referrers.map(r => {
+        const pct = Math.max(0, Math.min(100, Number(r.share_pct) || 0));
+        return `<div class="shareRow">
+          <div class="shareTop"><span class="shareName">${esc(r.referrer || 'Direct')}</span><span class="shareVal">${fmtNum(r.visits)} visits · ${pctText(pct)}</span></div>
+          <div class="shareTrack"><span class="shareFill" style="width:${pct}%"></span></div>
+        </div>`;
+      }).join('')
+    : '<p class="emptyLine">No visits recorded yet.</p>';
+
+  /* --- Popular posts --- */
+  const top = Array.isArray(d.top_posts) ? d.top_posts.filter(p => Number(p.views) > 0) : [];
+  const topHtml = top.length
+    ? `<ol class="rankList">${top.map((p, i) => {
+        const rank = Number(p.rank) || i + 1;
+        const views = Number(p.views) || 0, uniq = Number(p.unique_viewers) || 0;
+        const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : String(rank);
+        const idAttr = validId(p.post_id) ? `onclick="openPost('${esc(p.post_id)}')"` : '';
+        return `<li><span class="rankNo${rank <= 3 ? ' top' : ''}">${medal}</span>
+          <div class="rankBody"><button class="titleLink" ${idAttr}>${esc(p.title)}</button><small>#${esc(p.category || '')} · ${fmtNum(uniq)} unique viewers · ${fmtNum(views)} views</small></div></li>`;
+      }).join('')}</ol>`
+    : '<p class="emptyLine">No post views recorded yet.</p>';
+
+  /* --- Views per post (all posts, including 0-view) --- */
+  const postViews = Array.isArray(d.post_views) ? d.post_views : [];
+  const postRows = postViews.map(p => {
+    const views = Number(p.views) || 0, uniq = Number(p.unique_viewers) || 0;
+    const titleHtml = validId(p.post_id)
+      ? `<button class="titleLink" onclick="openPost('${esc(p.post_id)}')">${esc(p.title)}</button>`
+      : esc(p.title);
+    return `<tr><td class="title">${titleHtml}</td><td>${esc(p.category || '')}</td><td class="num">${fmtNum(uniq)}</td><td class="num">${fmtNum(views)}</td></tr>`;
+  }).join('');
+  const postViewsHtml = postViews.length
+    ? `<div class="tblScroll"><table class="anTable"><thead><tr><th>Post</th><th>Category</th><th class="num">Unique</th><th class="num">Views</th></tr></thead><tbody>${postRows}</tbody></table></div>`
+    : '<p class="emptyLine">No posts yet.</p>';
+
+  const legend = '<div class="legend"><span><i class="sw1"></i>Visitors</span><span><i class="sw2"></i>Page views</span></div>';
+
+  html += `<div class="anCard">
+    <h3>Daily Traffic · Last ${daily.length || 30} days</h3>
+    <small class="sub">Unique visitors and page views per day (Asia/Seoul)</small>
+    ${legend}
+    <div class="chartBox">${dailyBars}</div>
+    <div class="chartAxis"><span>${dailyAxis[0]}</span><span>${dailyAxis[1]}</span><span>${dailyAxis[2]}</span></div>
+    <details class="dataTable"><summary>Daily table (${daily.length} days)</summary>
+      <div class="tblScroll"><table class="anTable"><thead><tr><th>Date</th><th class="num">Visitors</th><th class="num">Page views</th></tr></thead><tbody>${dailyRows}</tbody></table></div>
+    </details>
+  </div>
+
+  <div class="anCard">
+    <h3>Monthly Traffic · Last ${monthly.length || 12} months</h3>
+    <small class="sub">Unique visitors and page views per month (Asia/Seoul)</small>
+    ${legend}
+    <div class="chartBox">${monthlyBars}</div>
+    <div class="monthLabels">${monthlyLabels}</div>
+    <details class="dataTable"><summary>Monthly table (${monthly.length} months)</summary>
+      <div class="tblScroll"><table class="anTable"><thead><tr><th>Month</th><th class="num">Visitors</th><th class="num">Page views</th></tr></thead><tbody>${monthlyRows}</tbody></table></div>
+    </details>
+  </div>
+
+  <div class="anCard">
+    <h3>Visitors by Country</h3>
+    <small class="sub">Share of site visits · country from server edge headers (unknown shows as "Unknown")</small>
+    ${countriesHtml}
+  </div>
+
+  <div class="anCard">
+    <h3>Traffic Sources</h3>
+    <small class="sub">Share of site visits · referrer host with query strings stripped</small>
+    ${referrersHtml}
+  </div>
+
+  <div class="anCard">
+    <h3>Popular Posts</h3>
+    <small class="sub">Top 10 posts by total views</small>
+    ${topHtml}
+  </div>
+
+  <div class="anCard">
+    <h3>Views per Post</h3>
+    <small class="sub">Unique viewers vs total views · every post, including 0-view posts</small>
+    ${postViewsHtml}
+  </div>`;
+
+  body.innerHTML = html;
+}
+
+/* =========================================================================
+   Boot
+   ========================================================================= */
+if (loadLocal('creviaDark', false)) document.body.classList.add('dark');
+$('theme').onclick = () => {
+  document.body.classList.toggle('dark');
+  saveLocal('creviaDark', document.body.classList.contains('dark'));
+};
+
+db.auth.onAuthStateChange((event, session) => { updateAuth(session); });
+
+refreshExcludeUI();
+renderProfile();
+renderCategories();
+fetchSettings();
+fetchPosts();
+
+/* Wait for the initial auth session check BEFORE the first site_visit beacon,
+   so an already-logged-in admin opening the page is never accidentally counted. */
+(async function initSession() {
+  let session = null;
+  try {
+    const { data } = await db.auth.getSession();
+    session = data?.session ?? null;
+  } catch (e) {
+    console.debug('session check failed:', e);
+  }
+  updateAuth(session);
+  trackEvent('site_visit');
+})();
+</script>
+</body>
+</html>
