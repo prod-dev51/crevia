@@ -147,6 +147,47 @@ table.anTable{width:100%;border-collapse:collapse;font-size:12px}
 body.dark .errBox{border-color:#5a3a33;background:#2e201c}
 .errBox .detail{display:block;margin-top:8px;overflow-wrap:anywhere}
 @media (max-width:420px){.kpi strong{font-size:25px}}
+
+/* ===== Video attachment & playback ===== */
+.metaRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 6px}
+.videoPill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:bold;letter-spacing:.04em;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--accent);border:1px solid var(--line);line-height:1.2;white-space:nowrap;vertical-align:middle}
+body.dark .videoPill{background:#1b3a2f;color:#a5e6cb;border-color:#2e5b4a}
+.videoPlay{margin:12px 0}
+.videoPlay video{display:block;width:100%;max-height:70vh;border-radius:14px;background:#0b1714;border:1px solid var(--line);outline:none}
+.videoPlay video:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.videoFoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.videoFoot small{font-size:12px}
+.thumbWrap{position:relative;display:block;flex-shrink:0;line-height:0}
+.compactBody{display:block;min-width:0}
+.videoTag{position:absolute;left:6px;bottom:6px;display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:bold;letter-spacing:.04em;padding:3px 7px;border-radius:999px;background:rgba(10,28,23,.82);color:#eafff5;line-height:1.2;pointer-events:none}
+.videoTile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;aspect-ratio:1;border-radius:8px;background:linear-gradient(135deg,#b8e4d1,#dff4eb);color:#1f6f59;overflow:hidden}
+body.dark .videoTile{background:linear-gradient(135deg,#1b3a2f,#245b49);color:#bdf0dc}
+.videoTileIcon{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;font-size:18px;padding-left:3px;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.videoTileLabel{font-size:11px;font-weight:bold;letter-spacing:.08em}
+.videoField{margin:8px 0 14px}
+.videoCard{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--soft);margin-top:8px;min-width:0}
+.videoPreview{width:132px;max-width:40%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;background:#0b1714;display:block;flex-shrink:0;border:1px solid var(--line)}
+.videoMeta{flex:1;min-width:0}
+.videoTop{display:flex;align-items:center;gap:6px;min-width:0}
+.videoName{overflow-wrap:anywhere;font-size:14px;line-height:1.3;min-width:0}
+.videoKind{flex-shrink:0;font-size:10px;font-weight:bold;padding:3px 6px;border-radius:6px;background:var(--accent);color:#fff;letter-spacing:.04em}
+.videoSize{display:block;margin-top:3px;font-size:12px;overflow-wrap:anywhere}
+.vProgressRow{display:flex;align-items:center;gap:8px;margin-top:8px}
+.vProgress{flex:1;height:8px;border-radius:999px;background:var(--track);overflow:hidden;min-width:60px}
+.vProgressFill{display:block;height:100%;width:0;border-radius:999px;background:var(--accent);transition:width .15s linear}
+.vPercent{font-size:12px;font-weight:bold;color:var(--accent);min-width:38px;text-align:right}
+.vStatus{display:block;margin-top:6px;font-size:12px;color:var(--muted)}
+.vStatus.vOk{color:var(--accent);font-weight:bold}
+.vStatus.vErr{color:#b4452f;font-weight:bold}
+body.dark .vStatus.vErr{color:#f2a18d}
+.videoActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.videoActions button{padding:8px 12px;font-size:13px}
+.vMsg{margin-top:8px;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.vMsg.err{background:#fff4f1;border:1px solid #e7c9c2;color:#8f3522}
+body.dark .vMsg.err{background:#2e201c;border-color:#5a3a33;color:#f5b6a6}
+.vMsg.info{background:var(--soft);border:1px solid var(--line);color:var(--muted)}
+.composerActions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+@media (max-width:460px){.videoCard{flex-direction:column}.videoPreview{width:100%;max-width:none;aspect-ratio:16/9}.videoActions button{flex:1}}
 </style>
 </head>
 <body>
@@ -179,10 +220,11 @@ body.dark .errBox{border-color:#5a3a33;background:#2e201c}
     <div id="posts"></div>
   </section>
 
-  <!-- WRITE -->
+  <!-- WRITE / EDIT -->
   <section id="write" class="hidden">
     <div class="card">
-      <h2>Write a new post</h2>
+      <h2 id="writeHeading">Write a new post</h2>
+      <p id="editHint" class="vMsg info hidden" style="margin:0 0 12px">Editing this post. Press "Save changes" to apply your edits.</p>
       <input id="title" placeholder="Post title" maxlength="120">
       <select id="category">
         <option>Daily Life</option>
@@ -195,12 +237,17 @@ body.dark .errBox{border-color:#5a3a33;background:#2e201c}
       <textarea id="content" placeholder="Write your story..." maxlength="20000"></textarea>
       <label>Add photos (up to 5, 5 MB each)<input id="postFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple></label>
       <div id="previews" class="preview"></div>
+      <div class="videoField">
+        <label id="videoPickLabel" for="videoFile">Add video (MP4 or WEBM · Max 20MB · 1 video per post)<input id="videoFile" type="file" accept="video/mp4,video/webm,.mp4,.webm"></label>
+        <div id="videoBox" aria-live="polite"></div>
+        <div id="videoMsg" class="vMsg hidden" role="alert"></div>
+      </div>
       <h3>Links</h3>
       <input id="linkTitle" placeholder="Link title" maxlength="120">
       <input id="linkUrl" type="url" placeholder="https://...">
       <button onclick="addLink()">Add Link</button>
       <div id="draftLinks"></div>
-      <p><button onclick="publishPost(this)">Publish</button></p>
+      <p class="composerActions"><button id="publishBtn" onclick="publishPost(this)">Publish</button> <button type="button" id="discardBtn" class="ghostBtn" onclick="discardComposer()">Discard draft</button></p>
     </div>
   </section>
 
@@ -324,16 +371,22 @@ body.dark .errBox{border-color:#5a3a33;background:#2e201c}
    Crevia — single-file app (Supabase backend)
    ========================================================================= */
 
-const db = window.supabase.createClient(
-  'https://dumddjhezpnkusrbvrzy.supabase.co',
-  'sb_publishable_leFQD35mefieNqJKilHkvg_xthzSLSW'
-);
+const SUPABASE_URL = 'https://dumddjhezpnkusrbvrzy.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_leFQD35mefieNqJKilHkvg_xthzSLSW';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const ADMIN_ID = '3aa4a27b-25f7-4ae8-aea6-61126f9d6e37';
 const $ = id => document.getElementById(id);
 const cats = ['All', 'Daily Life', 'Development', 'Novel', 'Art', 'Game', 'Free Talk'];
 
+/* Video storage — dedicated Supabase Storage bucket created by video_migration.sql */
+const VIDEO_BUCKET = 'crevia-videos';
+const IMAGE_BUCKET = 'crevia-images';
+const MAX_VIDEO_BYTES = 20 * 1024 * 1024; // 20MB
+const VIDEO_MIME_EXT = { 'video/mp4': 'mp4', 'video/webm': 'webm' };
+
 let posts = [], isAdmin = false, currentCategory = 'All', currentPage = 'home', openComments = new Set(),
     detailId = null, files = [], draftLinks = [], gallery = [], photoIndex = 0, busy = false;
+let editingId = null, original = null, videoDraft = null, videoColumnsReady = true;
 
 let settings = { nickname: 'GAEJAK', public_email: '', bio: '', avatar_url: '', cover_url: '' };
 
@@ -362,6 +415,29 @@ function url(v) {
 }
 function photos(p) { return Array.isArray(p.images) ? p.images.map(url).filter(Boolean) : []; }
 function dateText(v) { return new Date(v).toLocaleDateString(); }
+function fmtBytes(n) {
+  n = Number(n) || 0;
+  if (n >= 1048576) { const v = n / 1048576; return (Number.isInteger(v) ? String(v) : v.toFixed(1)) + ' MB'; }
+  if (n >= 1024) return Math.round(n / 1024) + ' KB';
+  return n + ' B';
+}
+function videoOf(p) {
+  if (!p) return null;
+  const u = url(p.video_url);
+  if (!u) return null;
+  const mime = VIDEO_MIME_EXT[p.video_mime] ? p.video_mime : 'video/mp4';
+  const path = (typeof p.video_path === 'string' && /^posts\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(mp4|webm)$/i.test(p.video_path)) ? p.video_path : '';
+  return { url: u, mime, kind: VIDEO_MIME_EXT[mime].toUpperCase(), size: Number(p.video_size) || 0, path };
+}
+function videoPublicUrl(path) { return `${SUPABASE_URL}/storage/v1/object/public/${VIDEO_BUCKET}/${path}`; }
+function storagePathFromUrl(u, bucket) {
+  try {
+    const parsed = new URL(u);
+    const marker = '/storage/v1/object/public/' + bucket + '/';
+    const i = parsed.pathname.indexOf(marker);
+    return i >= 0 ? decodeURIComponent(parsed.pathname.slice(i + marker.length)) : '';
+  } catch { return ''; }
+}
 
 function avatar() {
   const u = url(settings.avatar_url);
@@ -393,7 +469,16 @@ async function fetchSettings() {
 
 async function fetchPosts() {
   $('status').textContent = 'Loading posts...';
-  const { data, error } = await db.from('posts').select('id,title,content,category,created_at,images,links').order('created_at', { ascending: false }).limit(100);
+  const baseCols = 'id,title,content,category,created_at,images,links';
+  let q = await db.from('posts').select(baseCols + ',video_url,video_path,video_mime,video_size').order('created_at', { ascending: false }).limit(100);
+  if (q.error && /video_(url|path|mime|size)|schema cache|could not find/i.test(q.error.message || '')) {
+    /* video_migration.sql has not been run yet — keep the blog working with the original columns. */
+    videoColumnsReady = false;
+    q = await db.from('posts').select(baseCols).order('created_at', { ascending: false }).limit(100);
+  } else if (!q.error) {
+    videoColumnsReady = true;
+  }
+  const { data, error } = q;
   if (error) { $('status').textContent = 'Unable to load posts: ' + error.message; return false; }
   posts = (data || []).filter(p => validId(p.id));
   $('status').textContent = '';
@@ -413,26 +498,48 @@ function renderCategories() {
   });
 }
 
+function postVideoHtml(p) {
+  const v = videoOf(p);
+  if (!v) return '';
+  return `<div class="videoPlay">
+      <video controls playsinline preload="none" src="${esc(v.url)}" aria-label="Attached video"></video>
+      <div class="videoFoot"><span class="videoPill">▶ VIDEO</span><small>${esc(v.kind)}${v.size ? ' · ' + esc(fmtBytes(v.size)) : ''} · Loads only when played</small></div>
+    </div>`;
+}
+
 function postCard(p, scope = currentPage) {
   const id = p.id;
+  const imgs = photos(p);
+  const v = videoOf(p);
   const titleHtml = scope === 'detail'
     ? esc(p.title)
     : `<button class="titleLink" onclick="openPost('${id}')">${esc(p.title)}</button>`;
   return `<article class="card">
     <div class="author">${avatar()}<div><strong>${esc(settings.nickname)}</strong><br><small>${esc(dateText(p.created_at))}</small></div></div>
     <h2>${titleHtml}</h2>
-    <small>#${esc(p.category)}</small>
+    <div class="metaRow"><small>#${esc(p.category)}</small>${v ? '<span class="videoPill">▶ VIDEO</span>' : ''}</div>
     <p class="content">${esc(p.content)}</p>
-    <div class="photos">${photos(p).map((u, i) => `<button onclick="openPhoto('${id}',${i})"><img loading="lazy" src="${esc(u)}" alt="Post photo ${i + 1}"></button>`).join('')}</div>
+    ${imgs.length ? `<div class="photos">${imgs.map((u, i) => `<button onclick="openPhoto('${id}',${i})"><img loading="lazy" src="${esc(u)}" alt="Post photo ${i + 1}"></button>`).join('')}</div>` : ''}
+    ${postVideoHtml(p)}
     ${(Array.isArray(p.links) ? p.links : []).filter(l => l && url(l.url)).map(l => `<a class="linkcard" href="${esc(url(l.url))}" target="_blank" rel="noopener noreferrer"><strong>↗ ${esc(l.title)}</strong><br><small>${esc(url(l.url))}</small></a>`).join('')}
-    <div class="actions">${scope === 'detail' ? '' : `<button onclick="openPost('${id}')">View</button>`}<button onclick="likePost('${id}')">${liked.includes(id) ? '♥ Liked' : '♡ Like'}</button><button onclick="bookmarkPost('${id}')">${saved.includes(id) ? '★ Saved' : '☆ Save'}</button><button onclick="toggleComments('${id}','${scope}')">💬 Comments</button>${isAdmin ? `<button onclick="deletePost('${id}',this)">Delete</button>` : ''}</div>
+    <div class="actions">${scope === 'detail' ? '' : `<button onclick="openPost('${id}')">View</button>`}<button onclick="likePost('${id}')">${liked.includes(id) ? '♥ Liked' : '♡ Like'}</button><button onclick="bookmarkPost('${id}')">${saved.includes(id) ? '★ Saved' : '☆ Save'}</button><button onclick="toggleComments('${id}','${scope}')">💬 Comments</button>${isAdmin ? `<button onclick="openEdit('${id}')">Edit</button><button onclick="deletePost('${id}',this)">Delete</button>` : ''}</div>
     <div id="comments-${scope}-${id}" class="${openComments.has(scope + id) ? '' : 'hidden'}"><h3>Comments</h3><div class="commentList"></div><input class="nickname" placeholder="Your nickname" maxlength="40"><textarea class="commentContent" placeholder="Write a comment..." maxlength="1000"></textarea><button onclick="addComment('${id}',this,'${scope}')">Send</button></div>
   </article>`;
 }
 
 function compact(p) {
   const u = photos(p)[0];
-  return `<button class="compact" onclick="openPost('${p.id}')">${u ? `<img src="${esc(u)}" loading="lazy" alt="">` : view === 'album' ? `<div class="placeholder">${esc(p.title)}</div>` : ''}<div><strong>${esc(p.title)}</strong><br><small>${esc(dateText(p.created_at))} · ${esc(p.category)}</small></div></button>`;
+  const v = videoOf(p);
+  const album = view === 'album';
+  let media = '';
+  if (u) {
+    media = `<span class="thumbWrap"><img src="${esc(u)}" loading="lazy" alt="">${album && v ? '<span class="videoTag">▶ VIDEO</span>' : ''}</span>`;
+  } else if (album) {
+    media = v
+      ? '<span class="videoTile" aria-hidden="true"><span class="videoTileIcon">▶</span><span class="videoTileLabel">VIDEO</span></span>'
+      : `<span class="placeholder">${esc(p.title)}</span>`;
+  }
+  return `<button class="compact" onclick="openPost('${p.id}')">${media}<span class="compactBody"><strong>${esc(p.title)}</strong><br><small>${esc(dateText(p.created_at))} · ${esc(p.category)}</small>${v ? ' <span class="videoPill">▶ VIDEO</span>' : ''}</span></button>`;
 }
 
 function renderPosts() {
@@ -495,12 +602,15 @@ function showPage(p) {
     refreshExcludeUI();
     loadAnalytics();
   }
+  if (p === 'write' && !videoColumnsReady && !editingId) setVideoMsg('Video columns are not set up yet. Run video_migration.sql in Supabase to enable video uploads.', 'err');
   renderPosts();
   window.scrollTo(0, 0);
 }
 
 function updateAuth(s) {
+  const wasAdmin = isAdmin;
   isAdmin = s?.user?.id === ADMIN_ID;
+  if (wasAdmin && !isAdmin) releaseComposer();
   $('loginBox').classList.toggle('hidden', isAdmin);
   $('adminBox').classList.toggle('hidden', !isAdmin);
   $('writeNav').classList.toggle('hidden', !isAdmin);
@@ -525,6 +635,7 @@ async function login(b) {
 async function logout() {
   const { error } = await db.auth.signOut();
   if (error) return alert(error.message);
+  releaseComposer();
   updateAuth(null);
   showPage('home');
 }
@@ -557,7 +668,13 @@ $('postFiles').onchange = () => {
   } catch (e) { alert(e.message); }
   $('postFiles').value = '';
 };
-function removeFile(i) { if (busy) return; URL.revokeObjectURL(files[i].preview); files.splice(i, 1); renderDraft(); }
+function removeFile(i) {
+  if (busy) return;
+  const x = files[i];
+  if (x && !x.existing) { try { URL.revokeObjectURL(x.preview); } catch {} }
+  files.splice(i, 1);
+  renderDraft();
+}
 function addLink() {
   if (busy) return;
   const title = $('linkTitle').value.trim(), u = url($('linkUrl').value.trim());
@@ -583,31 +700,448 @@ function renderDraft() {
   $('draftLinks').innerHTML = draftLinks.map((l, i) => `<div class="linkcard">${esc(l.title)}<br><small>${esc(l.url)}</small><br><button onclick="editLink(${i})">Edit</button> <button onclick="removeLink(${i})">Remove</button></div>`).join('');
 }
 
+/* =========================================================================
+   Video attachment — direct XHR upload to Supabase Storage (crevia-videos)
+   Real upload progress, preview, cancel, replace, delete + edit mode.
+   ========================================================================= */
+const GENERIC_VIDEO_MIME = ['', 'application/octet-stream', 'binary/octet-stream', 'application/unknown', 'video/*', 'video/unknown'];
+
+function videoExtOf(name) {
+  const m = /\.([a-z0-9]+)$/i.exec(String(name || ''));
+  return m ? m[1].toLowerCase() : '';
+}
+
+function checkVideoFile(f) {
+  if (!f) throw Error('Choose an MP4 or WEBM video.');
+  const ext = videoExtOf(f.name);
+  const type = String(f.type || '').toLowerCase().trim();
+  let mime = '';
+  if (VIDEO_MIME_EXT[type]) {
+    if (ext && ext !== VIDEO_MIME_EXT[type]) throw Error('Unsupported video format. Only MP4 and WEBM videos are supported.');
+    mime = type;
+  } else if (GENERIC_VIDEO_MIME.includes(type)) {
+    /* Some mobile browsers report no MIME type (or a generic one): fall back to the file extension. */
+    if (ext === 'mp4') mime = 'video/mp4';
+    else if (ext === 'webm') mime = 'video/webm';
+    else throw Error('Unsupported video format. Only MP4 and WEBM videos are supported.');
+  } else {
+    throw Error('Unsupported video format. Only MP4 and WEBM videos are supported.');
+  }
+  if (f.size > MAX_VIDEO_BYTES) throw Error(`Video is too large (${fmtBytes(f.size)}). The maximum size is 20MB.`);
+  if (!f.size) throw Error('This video file is empty or unreadable. Please choose another file.');
+  return { mime, ext: VIDEO_MIME_EXT[mime] };
+}
+
+function setVideoMsg(text, kind) {
+  const el = $('videoMsg');
+  if (!el) return;
+  if (!text) { el.className = 'vMsg hidden'; el.textContent = ''; el.removeAttribute('role'); return; }
+  el.className = 'vMsg ' + (kind === 'info' ? 'info' : 'err');
+  el.setAttribute('role', kind === 'info' ? 'status' : 'alert');
+  el.textContent = text;
+}
+
+function revokeDraftPreview(v) {
+  if (!v || v.existing) return;
+  if (typeof v.preview === 'string' && v.preview.indexOf('blob:') === 0) {
+    /* Detach the preview <video> first so it never tries to load an already-revoked blob URL. */
+    document.querySelectorAll('#videoBox .videoPreview').forEach(el => {
+      if (el.getAttribute('src') === v.preview) { el.removeAttribute('src'); try { el.load(); } catch {} }
+    });
+    try { URL.revokeObjectURL(v.preview); } catch {}
+  }
+}
+
+async function removeVideoObjects(paths) {
+  const list = (paths || []).filter(p => typeof p === 'string' && p);
+  if (!list.length) return;
+  try {
+    const { error } = await db.storage.from(VIDEO_BUCKET).remove(list);
+    if (error) console.error('Video cleanup failed', error);
+  } catch (e) { console.error('Video cleanup failed', e); }
+}
+
+function cleanupOrphanedUpload(path) {
+  if (!path) return;
+  /* Best-effort now + delayed sweeps: a browser can keep sending an aborted XHR body, so the
+     object may land in Storage a few seconds after the user pressed Cancel. Sweep again later. */
+  removeVideoObjects([path]);
+  [4000, 10000, 20000, 40000].forEach(ms => setTimeout(() => removeVideoObjects([path]), ms));
+}
+
+function draftFromPostVideo(p) {
+  const v = videoOf(p);
+  if (!v) return null;
+  return {
+    existing: true, file: null, preview: v.url, name: 'Saved video',
+    size: v.size, mime: v.mime, ext: VIDEO_MIME_EXT[v.mime], status: 'uploaded', progress: 100,
+    uploaded: { path: v.path, url: v.url, mime: v.mime, size: v.size }, xhr: null, error: ''
+  };
+}
+
+function renderVideoBox() {
+  const box = $('videoBox');
+  if (!box) return;
+  const pick = $('videoPickLabel');
+  const v = videoDraft;
+  if (!v) {
+    box.innerHTML = '';
+    if (pick) pick.classList.remove('hidden');
+    return;
+  }
+  if (pick) pick.classList.add('hidden');
+  const uploading = v.status === 'uploading';
+  const uploaded = v.status === 'uploaded';
+  const errored = v.status === 'error';
+  const pct = Math.max(0, Math.min(100, Math.round(v.progress || 0)));
+  const kind = String(v.ext || 'mp4').toUpperCase();
+  box.innerHTML = `<div class="videoCard" data-status="${esc(v.status)}">
+    <video class="videoPreview" src="${esc(v.preview)}" controls playsinline preload="${v.existing ? 'none' : 'metadata'}" aria-label="Video preview"></video>
+    <div class="videoMeta">
+      <div class="videoTop"><span class="videoKind">${esc(kind)}</span><strong class="videoName">${esc(v.name || 'Video')}</strong></div>
+      <small class="videoSize">${esc(fmtBytes(v.size))} · Max 20MB</small>
+      ${(uploading || (uploaded && !v.existing)) ? `<div class="vProgressRow"><div class="vProgress" role="progressbar" aria-label="Video upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span class="vProgressFill" style="width:${pct}%"></span></div><span class="vPercent">${pct}%</span></div>` : ''}
+      ${uploading ? '<small class="vStatus vUploading">Uploading video…</small>' : ''}
+      ${uploaded ? `<small class="vStatus vOk">${v.existing ? '✓ Current saved video' : '✓ Uploaded'}</small>` : ''}
+      ${errored ? '<small class="vStatus vErr">Upload failed</small>' : ''}
+      <div class="videoActions">
+        ${uploading ? '<button type="button" class="ghostBtn" onclick="cancelVideoUpload()">Cancel upload</button>' : ''}
+        ${uploaded ? '<button type="button" class="ghostBtn" onclick="pickVideo()">Replace</button><button type="button" class="ghostBtn" onclick="removeVideo()">Remove</button>' : ''}
+        ${errored ? '<button type="button" onclick="retryVideoUpload()">Try again</button><button type="button" class="ghostBtn" onclick="removeVideo()">Remove</button>' : ''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function paintVideoProgress() {
+  const v = videoDraft;
+  if (!v) return;
+  const pct = Math.max(0, Math.min(100, Math.round(v.progress || 0)));
+  const bar = document.querySelector('#videoBox .vProgress');
+  const fill = document.querySelector('#videoBox .vProgressFill');
+  const label = document.querySelector('#videoBox .vPercent');
+  if (bar) bar.setAttribute('aria-valuenow', String(pct));
+  if (fill) fill.style.width = pct + '%';
+  if (label) label.textContent = pct + '%';
+}
+
+function videoErrorMessage(status, body) {
+  let msg = '';
+  try { const j = JSON.parse(body || '{}'); msg = String(j.message || j.error || j.msg || '').trim(); } catch {}
+  const lower = msg.toLowerCase();
+  if (status === 401 || status === 403) return 'Administrator login required to upload videos. Please log in again.';
+  if (status === 413 || /too large|maximum.*size|size limit|exceeded/i.test(lower)) return 'Video is too large. The maximum size is 20MB.';
+  if (status === 415 || /mime|content.?type|not supported|invalid.*type/i.test(lower)) return 'Unsupported video format. Only MP4 and WEBM videos are supported.';
+  if (status === 404 || /bucket.*not found/i.test(lower)) return 'Video storage is not set up yet. Run video_migration.sql in Supabase, then try again.';
+  if (status === 409 || /duplicate|already exists/i.test(lower)) return 'This upload collided with another file. Please try again.';
+  return 'Video upload failed' + (msg ? ': ' + msg : ' (HTTP ' + status + '). Please try again.');
+}
+
+function failVideoAuth(item) {
+  if (videoDraft === item) { revokeDraftPreview(item); videoDraft = null; }
+  renderVideoBox();
+  setVideoMsg('Administrator login required to upload videos. Please log in again.', 'err');
+}
+
+async function startVideoUpload(f, meta) {
+  const preview = URL.createObjectURL(f);
+  const item = {
+    existing: false, file: f, preview, name: f.name || ('video.' + meta.ext), size: f.size, mime: meta.mime, ext: meta.ext,
+    status: 'uploading', progress: 0, uploaded: null, xhr: null, error: ''
+  };
+  videoDraft = item;
+  renderVideoBox();
+  if (!isAdmin) { failVideoAuth(item); return; }
+  let token = '';
+  try { const { data } = await db.auth.getSession(); token = data?.session?.access_token || ''; } catch (e) { console.debug('session read failed', e); }
+  if (videoDraft !== item) return;
+  if (!isAdmin || !token) { failVideoAuth(item); return; }
+
+  const path = 'posts/' + crypto.randomUUID() + '.' + meta.ext;
+  item.uploaded = { path, url: videoPublicUrl(path), mime: meta.mime, size: f.size };
+
+  const xhr = new XMLHttpRequest();
+  item.xhr = xhr;
+  xhr.open('POST', `${SUPABASE_URL}/storage/v1/object/${VIDEO_BUCKET}/${path}`, true);
+  xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+  xhr.setRequestHeader('apikey', SUPABASE_KEY);
+  xhr.setRequestHeader('x-upsert', 'false');
+  xhr.setRequestHeader('cache-control', 'public, max-age=31536000');
+  xhr.setRequestHeader('Content-Type', meta.mime);
+
+  xhr.upload.onprogress = e => {
+    if (videoDraft !== item || item.status !== 'uploading') return;
+    if (e.lengthComputable && e.total > 0) {
+      item.progress = Math.min(99, Math.round((e.loaded / e.total) * 100));
+      paintVideoProgress();
+    }
+  };
+  xhr.onload = () => {
+    if (item.xhr === xhr) item.xhr = null;
+    if (videoDraft !== item) return;
+    if (xhr.status >= 200 && xhr.status < 300) {
+      item.status = 'uploaded';
+      item.progress = 100;
+      item.error = '';
+      renderVideoBox();
+      return;
+    }
+    const msg = videoErrorMessage(xhr.status, xhr.responseText);
+    item.status = 'error';
+    item.progress = 0;
+    item.error = msg;
+    item.uploaded = null;
+    renderVideoBox();
+    setVideoMsg(msg, 'err');
+  };
+  xhr.onerror = () => {
+    if (item.xhr === xhr) item.xhr = null;
+    if (videoDraft !== item) return;
+    const failedPath = item.uploaded ? item.uploaded.path : '';
+    item.status = 'error';
+    item.progress = 0;
+    item.error = 'Network error while uploading the video. Check your connection and try again.';
+    item.uploaded = null;
+    renderVideoBox();
+    setVideoMsg(item.error, 'err');
+    if (failedPath) removeVideoObjects([failedPath]);
+  };
+  xhr.onabort = () => { if (item.xhr === xhr) item.xhr = null; };
+  try { xhr.send(f); } catch (e) {
+    item.status = 'error'; item.progress = 0; item.error = 'Video upload failed. Please try again.';
+    item.uploaded = null; item.xhr = null; renderVideoBox(); setVideoMsg(item.error, 'err');
+  }
+}
+
+function chooseVideoFile(f) {
+  if (!f || busy) return;
+  let meta;
+  try { meta = checkVideoFile(f); } catch (e) { setVideoMsg(e.message, 'err'); return; }
+  setVideoMsg('');
+  if (videoDraft) dropDraftVideo(true);    /* replacing a draft: abort old upload and delete its unsaved temp file */
+  startVideoUpload(f, meta);
+}
+
+function dropDraftVideo(deleteTemp) {
+  const v = videoDraft;
+  videoDraft = null;
+  if (!v) return;
+  const wasUploading = !!v.xhr;
+  if (v.xhr) { v.status = 'canceled'; try { v.xhr.abort(); } catch {} v.xhr = null; }
+  revokeDraftPreview(v);
+  if (deleteTemp && !v.existing && v.uploaded && v.uploaded.path) {
+    if (wasUploading) cleanupOrphanedUpload(v.uploaded.path);
+    else removeVideoObjects([v.uploaded.path]);
+  }
+}
+
+function cancelVideoUpload() {
+  const v = videoDraft;
+  if (!v || v.status !== 'uploading') return;
+  const path = v.uploaded && v.uploaded.path ? v.uploaded.path : '';
+  v.status = 'canceled';
+  if (v.xhr) { try { v.xhr.abort(); } catch {} v.xhr = null; }
+  revokeDraftPreview(v);
+  videoDraft = null;
+  renderVideoBox();
+  if (path) cleanupOrphanedUpload(path);   /* aborted uploads may still land in storage — sweep now and later */
+  setVideoMsg('Upload canceled.', 'info');
+}
+
+function retryVideoUpload() {
+  const v = videoDraft;
+  if (!v || !v.file || busy || v.status !== 'error') return;
+  const f = v.file, mime = v.mime, ext = v.ext;
+  dropDraftVideo(true);
+  setVideoMsg('');
+  startVideoUpload(f, { mime, ext });
+}
+
+function removeVideo() {
+  if (busy) return;
+  const v = videoDraft;
+  if (!v) return;
+  const wasUploading = !!v.xhr;
+  if (v.xhr) { v.status = 'canceled'; try { v.xhr.abort(); } catch {} v.xhr = null; }
+  revokeDraftPreview(v);
+  videoDraft = null;
+  if (!v.existing && v.uploaded && v.uploaded.path) {
+    /* unsaved temp upload: delete now (aborted ones get delayed sweeps too) */
+    if (wasUploading) cleanupOrphanedUpload(v.uploaded.path);
+    else removeVideoObjects([v.uploaded.path]);
+  }
+  renderVideoBox();
+  if (v.existing) setVideoMsg('Video removed. It will be deleted from storage when you save.', 'info');
+  else setVideoMsg('Video removed.', 'info');
+}
+
+function pickVideo() {
+  if (busy) return;
+  const input = $('videoFile');
+  input.value = '';
+  input.click();
+}
+
+/* ---------- edit mode & composer lifecycle ---------- */
+function resetComposer() {
+  const v = videoDraft;
+  if (v) {
+    if (v.xhr) { v.status = 'canceled'; try { v.xhr.abort(); } catch {} v.xhr = null; }
+    revokeDraftPreview(v);
+  }
+  videoDraft = null;
+  files.forEach(x => { if (!x.existing) { try { URL.revokeObjectURL(x.preview); } catch {} } });
+  files = []; draftLinks = [];
+  editingId = null; original = null;
+  $('title').value = ''; $('content').value = '';
+  $('linkTitle').value = ''; $('linkUrl').value = '';
+  $('category').selectedIndex = 0;
+  $('writeHeading').textContent = 'Write a new post';
+  $('publishBtn').textContent = 'Publish';
+  $('discardBtn').textContent = 'Discard draft';
+  $('editHint').classList.add('hidden');
+  renderDraft();
+  renderVideoBox();
+  setVideoMsg('');
+}
+
+function disposeDraftVideoForResolve() {
+  /* Composer is being abandoned (discard / cancel edit / logout): remove an unsaved video upload. */
+  const v = videoDraft;
+  const wasUploading = !!(v && v.xhr);
+  if (v && v.xhr) { v.status = 'canceled'; try { v.xhr.abort(); } catch {} v.xhr = null; }
+  if (v && !v.existing && v.uploaded && v.uploaded.path) {
+    if (wasUploading) cleanupOrphanedUpload(v.uploaded.path);
+    else removeVideoObjects([v.uploaded.path]);
+  }
+}
+
+function releaseComposer() {
+  if (busy) return;
+  disposeDraftVideoForResolve();
+  resetComposer();
+}
+
+function discardComposer() {
+  if (busy) return;
+  disposeDraftVideoForResolve();
+  resetComposer();
+  showPage('home');
+}
+
+function openEdit(id) {
+  if (!isAdmin || busy || !validId(id || '')) return;
+  const p = posts.find(x => x.id === id);
+  if (!p) return;
+  /* Leaving the create composer: clean up any unsaved temp video / previews it held. */
+  const prev = videoDraft;
+  const prevUploading = !!(prev && prev.xhr);
+  if (prev && prev.xhr) { prev.status = 'canceled'; try { prev.xhr.abort(); } catch {} prev.xhr = null; }
+  if (prev && !prev.existing && prev.uploaded && prev.uploaded.path) {
+    if (prevUploading) cleanupOrphanedUpload(prev.uploaded.path);
+    else removeVideoObjects([prev.uploaded.path]);
+  }
+  if (prev) revokeDraftPreview(prev);
+  videoDraft = null;
+  files.forEach(x => { if (!x.existing) { try { URL.revokeObjectURL(x.preview); } catch {} } });
+
+  const pv = videoOf(p);
+  editingId = p.id;
+  original = { images: photos(p), video: pv ? { path: pv.path, url: pv.url, mime: pv.mime, size: pv.size } : null };
+  files = original.images.map(u => ({ existing: true, url: u, preview: u }));
+  draftLinks = (Array.isArray(p.links) ? p.links : []).filter(l => l && url(l.url)).map(l => ({ title: l.title, url: url(l.url) }));
+  videoDraft = draftFromPostVideo(p);
+  $('title').value = p.title || '';
+  $('category').value = cats.includes(p.category) && p.category !== 'All' ? p.category : 'Daily Life';
+  $('content').value = p.content || '';
+  $('linkTitle').value = ''; $('linkUrl').value = '';
+  $('writeHeading').textContent = 'Edit post';
+  $('publishBtn').textContent = 'Save changes';
+  $('discardBtn').textContent = 'Cancel edit';
+  $('editHint').classList.remove('hidden');
+  setVideoMsg(videoColumnsReady ? '' : 'Video columns are not set up yet. Run video_migration.sql in Supabase first.', videoColumnsReady ? 'info' : 'err');
+  if ($('postDialog').open) $('postDialog').close();
+  if ($('viewDialog').open) $('viewDialog').close();
+  renderDraft();
+  renderVideoBox();
+  showPage('write');
+}
+
+$('videoFile').addEventListener('change', () => {
+  const f = $('videoFile').files && $('videoFile').files[0];
+  $('videoFile').value = '';
+  if (f) chooseVideoFile(f);
+});
+
 async function publishPost(b) {
   if (!isAdmin || busy) return;
+  const editing = editingId;
   const title = $('title').value.trim(), content = $('content').value.trim(), category = $('category').value;
-  if (!title || (!content && !files.length && !draftLinks.length)) return alert('Enter a title and content, photos or links.');
+  const v = videoDraft;
+  if (v && v.status === 'uploading') return setVideoMsg('Please wait for the video upload to finish, or cancel it.', 'err');
+  if (v && v.status === 'error') return setVideoMsg('Video upload failed. Press Try again or remove the video before saving.', 'err');
+  const hasVideo = !!(v && v.status === 'uploaded' && v.uploaded);
+  if (hasVideo && !videoColumnsReady) return setVideoMsg('Video columns are not set up yet. Run video_migration.sql in Supabase first.', 'err');
+  if (!title || (!content && !files.length && !draftLinks.length && !hasVideo)) return alert('Enter a title and content, photos, a video or links.');
   if ($('linkTitle').value.trim() || $('linkUrl').value.trim()) return alert('Add or clear the unfinished link first.');
-  busy = true; b.disabled = true; $('postFiles').disabled = true;
-  let uploaded = [], attempted = false;
+
+  busy = true; b.disabled = true; $('postFiles').disabled = true; $('videoFile').disabled = true;
+  let uploadedImages = [], attempted = false;
+  const newFiles = files.filter(x => !x.existing);
+  const keptImages = files.filter(x => x.existing).map(x => x.url);
   try {
-    for (const x of files) uploaded.push(await upload(x.f, 'posts'));
+    for (const x of newFiles) uploadedImages.push(await upload(x.f, 'posts'));
+    const images = [...keptImages, ...uploadedImages.map(x => x.url)];
+    const videoPayload = hasVideo
+      ? { video_url: v.uploaded.url, video_path: v.uploaded.path, video_mime: v.uploaded.mime, video_size: v.uploaded.size }
+      : { video_url: null, video_path: null, video_mime: null, video_size: null };
     attempted = true;
-    const { error } = await db.from('posts').insert({ title, content, category, images: uploaded.map(x => x.url), links: draftLinks });
-    if (error) throw error;
-    files.forEach(x => URL.revokeObjectURL(x.preview));
-    files = []; draftLinks = [];
-    renderDraft();
-    $('title').value = $('content').value = $('search').value = '';
+    if (editing) {
+      const { data, error } = await db.from('posts').update({ title, content, category, images, links: draftLinks, ...videoPayload }).eq('id', editing).select('id');
+      if (error || !data?.length) throw error || Error('Update denied. Check permissions.');
+    } else {
+      const row = { title, content, category, images, links: draftLinks };
+      if (hasVideo) Object.assign(row, videoPayload);
+      const { error } = await db.from('posts').insert(row);
+      if (error) throw error;
+    }
+    /* Post saved — now remove replaced / deleted media from Storage (best effort, never blocks the save). */
+    if (editing && original) {
+      const removed = original.images.filter(u => !images.includes(u))
+        .map(u => storagePathFromUrl(u, IMAGE_BUCKET)).filter(Boolean).map(path => ({ path }));
+      if (removed.length) await cleanup(removed);
+      if (original.video && original.video.path && !(hasVideo && v.uploaded.path === original.video.path)) await removeVideoObjects([original.video.path]);
+    }
+    resetComposer();
+    $('search').value = '';
     currentCategory = 'All';
     renderCategories();
     showPage('home');
     await fetchPosts();
   } catch (e) {
-    if (!attempted) await cleanup(uploaded);
-    alert(e.message);
-  } finally { busy = false; b.disabled = false; $('postFiles').disabled = false; }
+    if (!attempted) await cleanup(uploadedImages);
+    /* Newly uploaded video belonged to this unsaved change: remove it so nothing is orphaned. */
+    if (videoDraft && !videoDraft.existing) {
+      const path = videoDraft.uploaded && videoDraft.uploaded.path ? videoDraft.uploaded.path : '';
+      revokeDraftPreview(videoDraft);
+      videoDraft = null;
+      if (path) await removeVideoObjects([path]);
+      renderVideoBox();
+    }
+    if (editing && original && original.video && !videoDraft) {
+      /* The saved video still exists — put it back in the edit screen. */
+      videoDraft = draftFromPostVideo({ video_url: original.video.url, video_path: original.video.path, video_mime: original.video.mime, video_size: original.video.size });
+      renderVideoBox();
+    }
+    const raw = e && e.message ? e.message : String(e);
+    const msg = /video_(url|path|mime|size)|schema cache/i.test(raw)
+      ? 'Video columns are not set up yet. Run video_migration.sql in Supabase first. (' + raw + ')'
+      : raw;
+    setVideoMsg(msg, 'err');
+    alert(msg);
+  } finally { busy = false; b.disabled = false; $('postFiles').disabled = false; $('videoFile').disabled = false; }
 }
+
 
 async function saveSettings(b) {
   if (!isAdmin || busy) return;
@@ -647,10 +1181,18 @@ function bookmarkPost(id) { saved = saved.includes(id) ? saved.filter(x => x !==
 async function deletePost(id, b) {
   if (!isAdmin || !confirm('Delete this post?')) return;
   b.disabled = true;
+  const p = posts.find(x => x.id === id);
   try {
     const { data, error } = await db.from('posts').delete().eq('id', id).select('id');
     if (error || !data?.length) throw error || Error('Delete failed. Check permissions.');
     if (detailId === id) $('postDialog').close();
+    if (p) {
+      const imgPaths = photos(p).map(u => storagePathFromUrl(u, IMAGE_BUCKET)).filter(Boolean).map(path => ({ path }));
+      if (imgPaths.length) await cleanup(imgPaths);
+      const pv = videoOf(p);
+      if (pv && pv.path) await removeVideoObjects([pv.path]);
+    }
+    if (editingId === id) resetComposer();
     await fetchPosts();
   } catch (e) { alert(e.message); }
   finally { b.disabled = false; }
